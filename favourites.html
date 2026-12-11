@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Умный дом — Избранное</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #1e1f26;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+
+    .page {
+      background: #2a2c36;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      width: 100%;
+      max-width: 600px;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin-bottom: 20px;
+    }
+
+    /* Поиск по избранным */
+    .search {
+      width: 100%;
+      background: #1e1f26;
+      border: 1px solid #3a3d4a;
+      border-radius: 10px;
+      color: #fff;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .search:focus { outline: none; border-color: #4a5fc1; }
+
+    /* Карточка фильма */
+    .fav-movie {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #1e1f26;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      transition: background 0.3s, transform 0.3s;
+    }
+
+    .fav-movie:hover {
+      background: #262934;
+      transform: translateX(4px);
+    }
+
+    .fav-movie .poster {
+      width: 44px;
+      height: 60px;
+      border-radius: 8px;
+      background: #4a5fc1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .fav-info { flex: 1; }
+    .fav-info b { display: block; font-size: 15px; margin-bottom: 4px; }
+    .fav-info span { font-size: 12px; color: #9aa0b5; }
+
+    /* Кнопка «убрать из избранного» */
+    .fav-movie button {
+      background: transparent;
+      border: 1px solid #c0392b;
+      border-radius: 8px;
+      color: #c0392b;
+      padding: 8px 12px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .fav-movie button:hover {
+      background: #c0392b;
+      color: #fff;
+    }
+
+    .empty {
+      color: #9aa0b5;
+      font-size: 14px;
+      text-align: center;
+      padding: 40px 20px;
+      background: #1e1f26;
+      border-radius: 12px;
+    }
+
+    /* Навигация между страницами */
+    .nav {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      margin-top: 24px;
+    }
+
+    .nav a {
+      color: #4a5fc1;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .nav a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>⭐ Избранные фильмы</h1>
+
+    <input type="text" class="search" id="searchInput" placeholder="Поиск по избранному…">
+
+    <div id="favList"></div>
+
+    <div class="nav">
+      <a href="index.html">← На главную</a>
+      <a href="profile.html">Профиль 👤</a>
+    </div>
+  </div>
+
+  <script>
+    // Тот же ключ, что и в profile.html — данные общие
+    const STORAGE_KEY = 'movieProfileData';
+
+    let profile = { movies: [] };
+
+    function load() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) profile = JSON.parse(saved);
+      } catch (e) { /* повреждённые данные — используем пустой список */ }
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+    }
+
+    // Отрисовка списка избранного
+    function render(filter = '') {
+      const list = document.getElementById('favList');
+      list.innerHTML = '';
+
+      // Берём только фильмы с флагом favorite
+      const favs = profile.movies.filter(m => m.favorite);
+
+      const query = filter.trim().toLowerCase();
+      const visible = query
+        ? favs.filter(m => m.title.toLowerCase().includes(query))
+        : favs;
+
+      if (visible.length === 0) {
+        list.innerHTML =
+          '<div class="empty">' +
+          (query
+            ? 'Ничего не найдено 🔍'
+            : 'Пока нет избранных фильмов.<br>Отмечай фильмы звёздочкой в профиле ⭐') +
+          '</div>';
+        return;
+      }
+
+      visible.forEach((movie) => {
+        // Ищем настоящий индекс в общем списке, чтобы корректно менять флаг
+        const realIndex = profile.movies.indexOf(movie);
+
+        const row = document.createElement('div');
+        row.className = 'fav-movie';
+
+        const statusText = movie.status === 'watched' ? 'Просмотрено' : 'В планах';
+
+        row.innerHTML =
+          '<div class="poster">🎬</div>' +
+          '<div class="fav-info"><b>' + movie.title + '</b>' +
+          '<span>' + statusText + '</span></div>';
+
+        const btn = document.createElement('button');
+        btn.textContent = '✕';
+        btn.title = 'Убрать из избранного';
+        btn.addEventListener('click', () => {
+          movie.favorite = false;
+          save();
+          render(document.getElementById('searchInput').value);
+        });
+
+        row.appendChild(btn);
+        list.appendChild(row);
+      });
+    }
+
+    // Живой поиск
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      render(e.target.value);
+    });
+
+    load();
+    render();
+  </script>
+</body>
+</html>
