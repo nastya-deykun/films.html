@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>КиноТрекер — Хочу посмотреть</title>
+    <style>
+        /* =========================================
+           ПЕРЕМЕННЫЕ И СБРОС — КИНО-СТИЛЬ
+           ========================================= */
+        :root {
+            --bg-gradient-start: #4f2a57;
+            --bg-gradient-end: #1a0b21;
+
+            --dark-bg: #0f0a14;
+            --card-bg: #1c1625;
+
+            --accent-red: #ff4757;
+            --accent-orange: #ffa502;
+            --accent-gold: #feca57;
+
+            --want-color: #8b5cf6;
+
+            --text-main: #ffffff;
+            --text-muted: #a0a0b3;
+
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.4);
+
+            --radius-lg: 24px;
+            --radius-md: 12px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background: var(--dark-bg);
+            position: relative;
+        }
+
+        /* Декоративный фон — фиолетовый, под цвет «хочу посмотреть» */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(160deg, var(--bg-gradient-start) 0%, transparent 40%, var(--bg-gradient-end) 100%);
+            opacity: 0.55;
+            z-index: -3;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            top: -220px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 700px;
+            height: 500px;
+            background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.15), transparent 65%);
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        ul { list-style: none; }
+        a { text-decoration: none; color: inherit; }
+
+        /* =========================================
+           МАКЕТ
+           ========================================= */
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .back-btn {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+            background: var(--glass-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            font-size: 1.2rem;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        .back-btn:hover {
+            transform: translateX(-3px);
+            background: rgba(255,255,255,0.18);
+            border-color: rgba(255,255,255,0.3);
+        }
+
+        .page-header h1 {
+            color: var(--accent-gold);
+            font-size: 1.6rem;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            margin-left: auto;
+            font-size: 13px;
+            padding: 5px 14px;
+            border-radius: 12px;
+            background: var(--glass-bg);
+            border: 1px solid rgba(139, 92, 246, 0.5);
+            color: var(--want-color);
+            white-space: nowrap;
+        }
+
+        /* =========================================
+           КАРТОЧКИ
+           ========================================= */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            border: 1px solid #2f2440;
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            margin-bottom: 16px;
+        }
+        .card:hover { transform: translateY(-4px); border-color: #4a3866; }
+        .card h2, .card h3 {
+            color: var(--accent-gold);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        /* =========================================
+           ФОРМА ДОБАВЛЕНИЯ
+           ========================================= */
+        .add-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .add-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255,255,255,0.25);
+            background: rgba(255,255,255,0.06);
+            color: var(--text-main);
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .add-input::placeholder { color: var(--text-muted); }
+        .add-input:focus {
+            border-color: var(--want-color);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        }
+
+        .add-select {
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255,255,255,0.25);
+            background: #241d33;
+            color: var(--text-main);
+            font-size: 14px;
+            font-family: inherit;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .btn {
+            padding: 12px 22px;
+            font-size: 15px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            transition: 0.2s;
+            font-weight: 600;
+            font-family: inherit;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-want {
+            background: var(--want-color);
+            color: #fff;
+        }
+        .btn-want:hover { filter: brightness(1.15); transform: translateY(-2px); }
+
+        /* =========================================
+           СПИСОК «ХОЧУ ПОСМОТРЕТЬ»
+           ========================================= */
+        .want-list { display: flex; flex-direction: column; gap: 12px; }
+
+        .want-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            background: rgba(139, 92, 246, 0.07);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            animation: fadeIn 0.4s ease;
+        }
+        .want-item:hover {
+            transform: translateX(4px);
+            border-color: rgba(139, 92, 246, 0.6);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .want-poster {
+            width: 54px;
+            height: 76px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #2d1b3b, #1a0b21);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .film-strip {
+            position: absolute;
+            inset: 0;
+            border-top: 2px solid rgba(255,255,255,0.1);
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+            pointer-events: none;
+        }
+
+        .want-info { flex: 1; min-width: 0; }
+        .want-title {
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 1rem;
+        }
+        .want-meta {
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            margin-top: 3px;
+        }
+
+        .want-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .mini-btn {
+            padding: 9px 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .mini-btn.go-watch {
+            background: var(--accent-orange);
+            color: #000;
+        }
+        .mini-btn.go-fav {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .mini-btn.remove {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--accent-red);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+        .mini-btn:hover { transform: translateY(-2px); filter: brightness(1.2); }
+
+        /* Пустой список */
+        .empty-state {
+            text-align: center;
+            padding: 36px 16px;
+            color: var(--text-muted);
+        }
+        .empty-state .big {
+            font-size: 2.6rem;
+            margin-bottom: 10px;
+        }
+
+        /* Подсказка-ссылка в каталог */
+        .hint-link {
+            color: var(--want-color);
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 24px;
+            border-top: 1px solid #2f2440;
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+
+        /* =========================================
+           АДАПТИВНОСТЬ
+           ========================================= */
+        @media (max-width: 768px) {
+            .container { padding: 24px 15px; }
+            .want-item { flex-wrap: wrap; }
+            .want-actions { width: 100%; justify-content: flex-end; }
+            .page-header { flex-wrap: wrap; }
+            .status-badge { margin-left: 0; width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- Шапка -->
+        <header class="page-header">
+            <a href="index.html" class="back-btn" title="На главную">&larr;</a>
+            <h1>📋 Хочу посмотреть</h1>
+            <span class="status-badge" id="counterBadge">0 тайтлов в списке</span>
+        </header>
+
+        <!-- Форма добавления вручную -->
+        <section class="card">
+            <h3>➕ Добавить в список</h3>
+            <div class="add-row">
+                <input type="text" class="add-input" id="titleInput" placeholder="Название фильма или сериала…">
+                <select class="add-select" id="typeSelect">
+                    <option value="movie">🎬 Кино</option>
+                    <option value="series">📺 Сериал</option>
+                    <option value="anime">🌸 Аниме</option>
+                    <option value="cartoon">🧸 Мультсериал</option>
+                </select>
+                <button class="btn btn-want" id="addBtn">Добавить</button>
+            </div>
+            <p style="color:var(--text-muted); font-size:0.8rem; margin-top:10px;">
+                Тайтлы, отмеченные «Хочу» в <a href="films.html" class="hint-link">каталоге</a>, тоже появятся здесь автоматически.
+            </p>
+        </section>
+
+        <!-- Список -->
+        <section class="card">
+            <h3>📌 Мой список на будущее</h3>
+            <div class="want-list" id="wantList"></div>
+        </section>
+
+        <footer>🎬 КиноТрекер · Хочу посмотреть · <a href="index.html" style="color:var(--accent-gold)">На главную</a></footer>
+
+    </div>
+
+    <script>
+        // ===== ДАННЫЕ =====
+        // База каталога — та же, что в films.html (нужна для названий и описаний)
+        const FILMS = [
+            { id: 1,  title: 'Интерстеллар',            type: 'movie',   year: 2014, rating: 8.6, emoji: '🚀' },
+            { id: 2,  title: 'Игра престолов',          type: 'series',  year: 2011, rating: 9.0, emoji: '❄️' },
+            { id: 3,  title: 'Тьма (Dark)',             type: 'series',  year: 2017, rating: 8.7, emoji: '🕳️' },
+            { id: 4,  title: 'Клинок, рассекающий демонов', type: 'anime', year: 2019, rating: 8.9, emoji: '🌸' },
+            { id: 5,  title: 'Гравити Фолз',            type: 'cartoon', year: 2012, rating: 8.9, emoji: '🧸' },
+            { id: 6,  title: 'Начало (Inception)',      type: 'movie',   year: 2010, rating: 8.8, emoji: '🌀' },
+            { id: 7,  title: 'Во все тяжкие',           type: 'series',  year: 2008, rating: 9.1, emoji: '🧪' },
+            { id: 8,  title: 'Дюна',                    type: 'movie',   year: 2021, rating: 8.2, emoji: '🏜️' },
+            { id: 9,  title: 'Ходячий замок',           type: 'anime',   year: 2004, rating: 8.7, emoji: '🏰' },
+            { id: 10, title: 'Джентльмены',             type: 'movie',   year: 2019, rating: 8.3, emoji: '🎩' },
+        ];
+
+        const TYPE_LABELS = { movie: 'Кино', series: 'Сериал', anime: 'Аниме', cartoon: 'Мультсериал' };
+
+        // ===== ХРАНИЛИЩЕ =====
+        let states = {};   // статусы из каталога: { id: 'want' | 'watching' | 'finished' }
+        let custom = [];   // тайтлы, добавленные вручную на этой странице
+
+        function loadStorage() {
+            try { states = JSON.parse(localStorage.getItem('kinotracker_states') || '{}'); } catch (e) { states = {}; }
+            try { custom = JSON.parse(localStorage.getItem('kinotracker_custom') || '[]'); } catch (e) { custom = []; }
+        }
+        function saveStorage() {
+            try {
+                localStorage.setItem('kinotracker_states', JSON.stringify(states));
+                localStorage.setItem('kinotracker_custom', JSON.stringify(custom));
+            } catch (e) {}
+        }
+
+        // ===== РЕНДЕР =====
+        const wantList = document.getElementById('wantList');
+        const counterBadge = document.getElementById('counterBadge');
+
+        function render() {
+            wantList.innerHTML = '';
+
+            // 1. Тайтлы из каталога со статусом want
+            const fromCatalog = FILMS.filter(f => states[f.id] === 'want');
+
+            // 2. Тайтлы, добавленные вручную
+            const fromCustom = custom;
+
+            const all = [
+                ...fromCatalog.map(f => ({
+                    key: 'cat-' + f.id,
+                    title: f.title,
+                    type: f.type,
+                    meta: `${f.year} · ★ ${f.rating}`,
+                    emoji: f.emoji,
+                    source: 'catalog',
+                    id: f.id
+                })),
+                ...fromCustom.map(c => ({
+                    key: 'cus-' + c.id,
+                    title: c.title,
+                    type: c.type,
+                    meta: 'добавлено вручную',
+                    emoji: c.emoji || '🎬',
+                    source: 'custom',
+                    id: c.id
+                }))
+            ];
+
+            if (!all.length) {
+                wantList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="big">🍿</div>
+                        Список пока пуст.<br>
+                        Отметь «Хочу» в <a href="films.html" class="hint-link">каталоге</a> или добавь тайтл вручную выше.
+                    </div>`;
+            }
+
+            all.forEach((item, i) => {
+                const row = document.createElement('div');
+                row.className = 'want-item';
+                row.style.animationDelay = (i * 0.05) + 's';
+
+                row.innerHTML = `
+                    <div class="want-poster">
+                        ${item.emoji}
+                        <div class="film-strip"></div>
+                    </div>
+                    <div class="want-info">
+                        <div class="want-title">${item.title}</div>
+                        <div class="want-meta">${TYPE_LABELS[item.type] || '—'} · ${item.meta}</div>
+                    </div>
+                    <div class="want-actions">
+                        <button class="mini-btn go-watch" title="Начать смотреть">👁️ Смотрю</button>
+                        <button class="mini-btn go-fav" title="В избранное">❤️</button>
+                        <button class="mini-btn remove" title="Убрать из списка">✕</button>
+                    </div>
+                `;
+
+                row.querySelector('.go-watch').addEventListener('click', () => moveToWatching(item));
+                row.querySelector('.go-fav').addEventListener('click', () => addToFavourites(item));
+                row.querySelector('.remove').addEventListener('click', () => removeItem(item));
+
+                wantList.appendChild(row);
+            });
+
+            // Счётчик с правильными формами слова
+            const n = all.length;
+            counterBadge.textContent = n
+                ? `${n} ${plural(n)} в списке`
+                : 'Список пуст';
+        }
+
+        function plural(n) {
+            const m10 = n % 10, m100 = n % 100;
+            if (m10 === 1 && m100 !== 11) return 'тайтл';
+            if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'тайтла';
+            return 'тайтлов';
+        }
+
+        // ===== ДЕЙСТВИЯ =====
+        function moveToWatching(item) {
+            if (item.source === 'catalog') {
+                states[item.id] = 'watching';           // каталог увидит «Смотрю»
+            } else {
+                const c = custom.find(x => x.id === item.id);
+                if (c) c.state = 'watching';
+            }
+            saveStorage();
+            render();
+        }
+
+        function addToFavourites(item) {
+            try {
+                const favs = JSON.parse(localStorage.getItem('kinotracker_favs') || '[]');
+                const entry = { title: item.title, type: item.type, emoji: item.emoji };
+                if (!favs.some(f => f.title === item.title)) {
+                    favs.push(entry);
+                    localStorage.setItem('kinotracker_favs', JSON.stringify(favs));
+                }
+            } catch (e) {}
+            // убираем из «хочу», ведь тайтл теперь в избранном
+            removeItem(item);
+        }
+
+        function removeItem(item) {
+            if (item.source === 'catalog') {
+                delete states[item.id];
+            } else {
+                custom = custom.filter(c => c.id !== item.id);
+            }
+            saveStorage();
+            render();
+        }
+
+        // ===== ДОБАВЛЕНИЕ ВРУЧНУЮ =====
+        document.getElementById('addBtn').addEventListener('click', () => {
+            const input = document.getElementById('titleInput');
+            const type = document.getElementById('typeSelect').value;
+            const title = input.value.trim();
+
+            if (!title) {
+                input.focus();
+                input.style.borderColor = 'var(--accent-red)';
+                setTimeout(() => input.style.borderColor = '', 1200);
+                return;
+            }
+
+            custom.push({
+                id: Date.now(),
+                title: title,
+                type: type,
+                emoji: pickEmoji(type),
+                state: 'want'
+            });
+            input.value = '';
+            saveStorage();
+            render();
+        });
+
+        // Enter в поле — тоже добавить
+        document.getElementById('titleInput').addEventListener('keydown', e => {
+            if (e.key === 'Enter') document.getElementById('addBtn').click();
+        });
+
+        function pickEmoji(type) {
+            return { movie: '🎬', series: '📺', anime: '🌸', cartoon: '🧸' }[type] || '🎬';
+        }
+
+        // ===== СТАРТ =====
+        loadStorage();
+        render();
+    </script>
+</body>
+</html>
