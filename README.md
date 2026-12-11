@@ -1,5 +1,5 @@
-collection.html
+films.html
+watch.html
 want.html
-histiry.html
-recommendations.html
-settings.html
+favourites.html
+profile.html
