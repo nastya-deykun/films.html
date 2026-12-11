@@ -3,22 +3,428 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Смотрю сейчас</title>
-    <link rel="stylesheet" href="style.css">
+    <title>КиноТрекер — Смотрю сейчас</title>
+    <style>
+        /* =========================================
+           ПЕРЕМЕННЫЕ И СБРОС — КИНО-СТИЛЬ
+           ========================================= */
+        :root {
+            --bg-gradient-start: #4f2a57;
+            --bg-gradient-end: #1a0b21;
+
+            --dark-bg: #0f0a14;
+            --card-bg: #1c1625;
+
+            --accent-red: #ff4757;
+            --accent-orange: #ffa502;
+            --accent-gold: #feca57;
+            --accent-blue: #60a5fa;
+            --accent-green: #4ade80;
+            --accent-purple: #8b5cf6;
+
+            --text-main: #ffffff;
+            --text-muted: #a0a0b3;
+
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.4);
+
+            --radius-lg: 24px;
+            --radius-md: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background: var(--dark-bg);
+            position: relative;
+        }
+
+        /* =========================================
+           ДЕКОРАТИВНЫЙ ФОН — кинозал
+           ========================================= */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(160deg, var(--bg-gradient-start) 0%, transparent 40%, var(--bg-gradient-end) 100%);
+            opacity: 0.55;
+            z-index: -3;
+        }
+        /* Мягкое свечение «проектора» сверху */
+        body::after {
+            content: '';
+            position: fixed;
+            top: -220px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 700px;
+            height: 500px;
+            background: radial-gradient(ellipse at center, rgba(254, 202, 87, 0.13), transparent 65%);
+            z-index: -2;
+            pointer-events: none;
+        }
+        /* Летящие частицы-пылинки в луче проектора */
+        .particle {
+            position: fixed;
+            border-radius: 50%;
+            background: rgba(254, 202, 87, 0.35);
+            pointer-events: none;
+            z-index: -1;
+            animation: float linear infinite;
+        }
+        @keyframes float {
+            0%   { transform: translateY(0) scale(1); opacity: 0; }
+            10%  { opacity: 1; }
+            90%  { opacity: 0.7; }
+            100% { transform: translateY(-100vh) scale(0.4); opacity: 0; }
+        }
+
+        ul { list-style: none; }
+        a { text-decoration: none; color: inherit; }
+
+        /* =========================================
+           МАКЕТ
+           ========================================= */
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .back-btn {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+            background: var(--glass-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            font-size: 1.2rem;
+            transition: all 0.2s ease;
+        }
+        .back-btn:hover {
+            transform: translateX(-3px);
+            background: rgba(255,255,255,0.18);
+            border-color: rgba(255,255,255,0.3);
+        }
+
+        .page-header h1 {
+            color: var(--accent-gold);
+            font-size: 1.6rem;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            margin-left: auto;
+            font-size: 13px;
+            padding: 5px 14px;
+            border-radius: 12px;
+            background: var(--glass-bg);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+        .status-badge.watching { color: var(--accent-orange); border-color: var(--accent-orange); }
+
+        /* =========================================
+           КАРТОЧКИ
+           ========================================= */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            border: 1px solid #2f2440;
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            margin-bottom: 16px;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: #4a3866;
+        }
+        .card h2, .card h3 {
+            color: var(--accent-gold);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        /* =========================================
+           СТАТИСТИКА
+           ========================================= */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+        }
+        .stat-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .stat-box .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+        .stat-box .label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* =========================================
+           ФОРМА ДОБАВЛЕНИЯ
+           ========================================= */
+        .add-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .add-input {
+            flex: 1;
+            min-width: 180px;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .add-input::placeholder { color: var(--text-muted); }
+        .add-input:focus {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        }
+        .add-select {
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: #241d33;
+            color: var(--text-main);
+            font-size: 14px;
+            font-family: inherit;
+            cursor: pointer;
+            outline: none;
+        }
+
+        /* =========================================
+           КНОПКИ
+           ========================================= */
+        .btn {
+            padding: 12px 24px;
+            font-size: 15px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            transition: 0.2s;
+            font-weight: 600;
+            font-family: inherit;
+            text-align: center;
+            display: inline-block;
+        }
+        .btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: var(--accent-gold); color: #000; }
+
+        .mini-btn {
+            padding: 9px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+        .mini-btn:hover { transform: translateY(-2px); filter: brightness(1.2); }
+        .mini-btn:active { transform: scale(0.96); }
+        .mini-btn.go-watch { background: var(--accent-orange); color: #000; }
+        .mini-btn.gold { background: var(--accent-gold); color: #000; }
+        .mini-btn.remove { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); border-color: rgba(239, 68, 68, 0.35); }
+
+        /* =========================================
+           СПИСОК «СМОТРЮ СЕЙЧАС»
+           ========================================= */
+        .watch-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .watch-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            background: rgba(255, 165, 2, 0.07);
+            border: 1px solid rgba(255, 165, 2, 0.3);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            animation: fadeIn 0.4s ease;
+        }
+        .watch-item:hover {
+            transform: translateX(4px);
+            border-color: rgba(255, 165, 2, 0.6);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .watch-info { flex: 1; min-width: 0; }
+        .watch-title { font-weight: 600; font-size: 1rem; }
+        .watch-meta { color: var(--text-muted); font-size: 0.78rem; margin-top: 3px; }
+        .watch-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        /* Постеры-заглушки */
+        .poster-mini {
+            width: 64px;
+            height: 92px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #2d1b3b, #1a0b21);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            position: relative;
+            overflow: hidden;
+        }
+        .poster-mini::before {
+            content: attr(data-emoji);
+            position: relative;
+            z-index: 1;
+        }
+        .film-strip {
+            position: absolute;
+            inset: 0;
+            border-top: 2px solid rgba(255,255,255,0.1);
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+            pointer-events: none;
+        }
+
+        /* Прогресс-бар */
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: #2a3346;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-gold), var(--accent-orange));
+            border-radius: 4px;
+            transition: width 0.6s ease;
+        }
+        .progress-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 6px;
+        }
+
+        /* =========================================
+           ЖУРНАЛ СОБЫТИЙ
+           ========================================= */
+        .log { max-height: 220px; overflow-y: auto; }
+        .log-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #2f2440;
+            font-size: 0.88rem;
+            display: flex;
+            gap: 8px;
+        }
+        .log-item:last-child { border-bottom: none; }
+        .log-item .time {
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            flex-shrink: 0;
+        }
+        .log-item.action { color: var(--accent-gold); }
+        .log-item.success { color: var(--accent-green); }
+        .log-item.muted { color: var(--text-muted); }
+
+        /* Пустое состояние */
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 36px 16px;
+            font-size: 0.95rem;
+        }
+        .empty-state .big { font-size: 2.6rem; margin-bottom: 10px; }
+
+        /* Футер */
+        footer {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 24px;
+            border-top: 1px solid #2f2440;
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+        footer a { color: var(--accent-gold); }
+
+        /* =========================================
+           АДАПТИВНОСТЬ
+           ========================================= */
+        @media (max-width: 768px) {
+            .container { padding: 24px 15px; }
+            .page-header { flex-wrap: wrap; }
+            .status-badge { margin-left: 0; width: 100%; text-align: center; }
+            .watch-item { flex-wrap: wrap; }
+            .poster-mini { width: 80px; height: 114px; }
+            .watch-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
 </head>
 <body>
 
     <div class="container">
 
         <!-- Шапка -->
-        <div class="page-header">
-            <a class="back-btn" href="index.html" title="На главную">←</a>
-            <h1>▶️ Смотрю сейчас</h1>
+        <header class="page-header">
+            <a class="back-btn" href="index.html" title="На главную">&larr;</a>
+            <h1>👁️ Смотрю сейчас</h1>
             <span class="status-badge watching" id="header-badge">0 в процессе</span>
-        </div>
+        </header>
 
         <!-- Статистика -->
-        <div class="card">
+        <section class="card">
             <h3>📊 Статистика просмотра</h3>
             <div class="stats-grid">
                 <div class="stat-box">
@@ -34,10 +440,10 @@
                     <div class="label">средний прогресс</div>
                 </div>
             </div>
-        </div>
+        </section>
 
         <!-- Добавление -->
-        <div class="card">
+        <section class="card">
             <h3>➕ Добавить тайтл</h3>
             <div class="add-row">
                 <input type="text" class="add-input" id="add-name" placeholder="Название фильма или сериала">
@@ -52,28 +458,28 @@
                 <input type="number" class="add-input" id="add-total" placeholder="Всего серий" min="1" value="12" style="max-width:130px">
                 <button class="btn btn-primary" onclick="addTitle()">Добавить</button>
             </div>
-        </div>
+        </section>
 
         <!-- Список -->
-        <div class="card">
+        <section class="card">
             <h3>🍿 В процессе</h3>
             <div class="watch-list" id="watch-list"></div>
             <div class="empty-state" id="empty-state">
                 <div class="big">🎬</div>
                 Пока пусто. Добавьте тайтл выше — и начните марафон!
             </div>
-        </div>
+        </section>
 
         <!-- Журнал -->
-        <div class="card">
+        <section class="card">
             <h3>📜 Журнал событий</h3>
             <div class="log" id="log"></div>
-        </div>
+        </section>
 
     </div>
 
     <footer>
-        <a href="index.html">← Вернуться на главную</a> · Кинотрекер · 2026
+        <a href="index.html">&larr; Вернуться на главную</a> · КиноТрекер · 2026
     </footer>
 
     <script>
@@ -81,27 +487,27 @@
         const STORAGE_KEY = 'watchList';
 
         let titles = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [
-            { id: 1, name: 'Во все тяжкие', genre: '📺 Сериал', total: 62, watched: 34, emoji: '🧪' },
-            { id: 2, name: 'Интерстеллар', genre: '🚀 Фантастика', total: 1, watched: 0, emoji: '🌌' },
+            { id: 1, name: 'Игра престолов', genre: '📺 Сериал', total: 6, watched: 5, emoji: '❄️' },
+            { id: 2, name: 'Клинок, рассекающий демонов', genre: '🌸 Аниме', total: 11, watched: 7, emoji: '🌸' },
+            { id: 3, name: 'Гравити Фолз', genre: '📺 Сериал', total: 20, watched: 12, emoji: '🧸' }
         ];
         let log = [];
 
         const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(titles));
 
         // ===== Частицы в луче проектора =====
-        function spawnParticles() {
-            for (let i = 0; i < 25; i++) {
-                const p = document.createElement('div');
-                p.className = 'particle';
-                const size = Math.random() * 4 + 2;
-                p.style.width = size + 'px';
-                p.style.height = size + 'px';
-                p.style.left = Math.random() * 100 + '%';
-                p.style.top = Math.random() * 100 + 'vh';
-                p.style.animationDuration = (Math.random() * 12 + 10) + 's';
-                p.style.animationDelay = (Math.random() * 10) + 's';
-                document.body.appendChild(p);
-            }
+        for (let i = 0; i < 18; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const size = Math.random() * 4 + 1.5;
+            p.style.width = size + 'px';
+            p.style.height = size + 'px';
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.top = (100 + Math.random() * 20) + 'vh';
+            p.style.animationDuration = (Math.random() * 14 + 10) + 's';
+            p.style.animationDelay = (Math.random() * 15) + 's';
+            p.style.opacity = Math.random() * 0.5 + 0.15;
+            document.body.appendChild(p);
         }
 
         // ===== Рендер =====
@@ -151,7 +557,7 @@
             const totalEl = document.getElementById('add-total');
             const name = nameEl.value.trim();
             if (!name) { addLog('⚠️ Введите название тайтла', 'action'); return; }
-            const emojis = ['🎬', '🍿', '🎞️', '🌟', '🎭', '🍿'];
+            const emojis = ['🎬', '🍿', '🎞️', '🌟', '🎭'];
             titles.push({
                 id: Date.now(),
                 name: name,
@@ -229,7 +635,6 @@
         });
 
         // Старт
-        spawnParticles();
         addLog('👋 Страница открыта — добро пожаловать в кино', 'muted');
         render();
     </script>
