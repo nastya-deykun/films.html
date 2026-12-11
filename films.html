@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>КиноТрекер — Каталог</title>
+    <style>
+        /* =========================================
+           ПЕРЕМЕННЫЕ И СБРОС — КИНО-СТИЛЬ
+           ========================================= */
+        :root {
+            --bg-gradient-start: #4f2a57;
+            --bg-gradient-end: #1a0b21;
+
+            --dark-bg: #0f0a14;
+            --card-bg: #1c1625;
+
+            --accent-red: #ff4757;
+            --accent-orange: #ffa502;
+            --accent-gold: #feca57;
+
+            --text-main: #ffffff;
+            --text-muted: #a0a0b3;
+
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.4);
+
+            --radius-lg: 24px;
+            --radius-md: 12px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background: var(--dark-bg);
+            position: relative;
+        }
+
+        /* Декоративный фон — как на главной */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(160deg, var(--bg-gradient-start) 0%, transparent 40%, var(--bg-gradient-end) 100%);
+            opacity: 0.55;
+            z-index: -3;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            top: -220px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 700px;
+            height: 500px;
+            background: radial-gradient(ellipse at center, rgba(254, 202, 87, 0.13), transparent 65%);
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        ul { list-style: none; }
+        a { text-decoration: none; color: inherit; }
+
+        /* =========================================
+           МАКЕТ
+           ========================================= */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .back-btn {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+            background: var(--glass-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            font-size: 1.2rem;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        .back-btn:hover {
+            transform: translateX(-3px);
+            background: rgba(255,255,255,0.18);
+            border-color: rgba(255,255,255,0.3);
+        }
+
+        .page-header h1 {
+            color: var(--accent-gold);
+            font-size: 1.6rem;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            margin-left: auto;
+            font-size: 13px;
+            padding: 5px 14px;
+            border-radius: 12px;
+            background: var(--glass-bg);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        /* =========================================
+           КАРТОЧКИ
+           ========================================= */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            border: 1px solid #2f2440;
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            margin-bottom: 16px;
+        }
+        .card:hover { transform: translateY(-4px); border-color: #4a3866; }
+        .card h2, .card h3 {
+            color: var(--accent-gold);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        /* =========================================
+           ПОИСК И ФИЛЬТРЫ
+           ========================================= */
+        .search-box {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255,255,255,0.25);
+            background: rgba(255,255,255,0.06);
+            color: var(--text-main);
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            margin-bottom: 14px;
+        }
+        .search-box::placeholder { color: var(--text-muted); }
+        .search-box:focus {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 3px rgba(254, 202, 87, 0.15);
+        }
+
+        .filter-groups {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .filter-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            align-self: center;
+            margin-right: 4px;
+        }
+
+        .filter-chip {
+            padding: 8px 14px;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: transparent;
+            color: #fff;
+            font-size: 13px;
+            cursor: pointer;
+            user-select: none;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        .filter-chip:hover { background: rgba(255, 255, 255, 0.1); transform: translateY(-2px); }
+        .filter-chip.active {
+            background: #fff;
+            color: var(--bg-gradient-end);
+            font-weight: 600;
+            border-color: #fff;
+            box-shadow: 0 2px 12px rgba(254, 202, 87, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .filter-hint {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-top: 8px;
+        }
+
+        /* =========================================
+           СЕТКА КАТАЛОГА
+           ========================================= */
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        /* Каждая карточка каталога — как .card, но компактнее */
+        .catalog-item {
+            background: var(--card-bg);
+            border-radius: var(--radius-md);
+            border: 1px solid #2f2440;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: transform 0.2s ease, border-color 0.2s ease, opacity 0.3s ease;
+            animation: fadeIn 0.4s ease;
+        }
+        .catalog-item:hover {
+            transform: translateY(-5px);
+            border-color: rgba(254, 202, 87, 0.45);
+        }
+        .catalog-item.hidden { display: none; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Верх карточки: постер + название */
+        .item-top {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+        .poster-mini {
+            width: 64px;
+            height: 92px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #2d1b3b, #1a0b21);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            position: relative;
+            overflow: hidden;
+        }
+        .poster-mini::before {
+            content: attr(data-emoji);
+            position: relative;
+            z-index: 1;
+        }
+        .film-strip {
+            position: absolute;
+            inset: 0;
+            border-top: 2px solid rgba(255,255,255,0.1);
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+            pointer-events: none;
+        }
+
+        .item-title {
+            color: var(--accent-gold);
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+        .item-meta {
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            margin-top: 4px;
+        }
+
+        /* Оценка Кинопоиска */
+        .kp-rating {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 8px;
+            border-radius: 8px;
+            background: rgba(254, 202, 87, 0.15);
+            color: var(--accent-gold);
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        /* Описание */
+        .item-desc {
+            color: var(--text-muted);
+            font-size: 0.83rem;
+            line-height: 1.45;
+        }
+
+        /* Кнопки статусов */
+        .item-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: auto;
+        }
+        .mini-btn {
+            flex: 1;
+            padding: 9px 6px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+            background: rgba(255,255,255,0.08);
+            color: var(--text-main);
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        .mini-btn:hover { transform: translateY(-2px); filter: brightness(1.2); }
+
+        /* Состояния карточки */
+        .catalog-item.is-want { border-color: rgba(139, 92, 246, 0.5); }
+        .catalog-item.is-watching { border-color: rgba(255, 165, 2, 0.5); }
+        .catalog-item.is-finished { border-color: rgba(74, 222, 128, 0.5); }
+
+        .state-tag {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 14px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .tag-want      { background: rgba(139, 92, 246, 0.2); color: #8b5cf6; }
+        .tag-watching  { background: rgba(255, 165, 2, 0.2); color: var(--accent-orange); }
+        .tag-finished  { background: rgba(74, 222, 128, 0.2); color: #4ade80; }
+
+        /* Пустой результат поиска */
+        .empty-result {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 30px 10px;
+            font-size: 0.95rem;
+        }
+
+        /* Футер */
+        footer {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 24px;
+            border-top: 1px solid #2f2440;
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+
+        /* =========================================
+           АДАПТИВНОСТЬ
+           ========================================= */
+        @media (max-width: 768px) {
+            .container { padding: 24px 15px; }
+            .catalog-grid { grid-template-columns: 1fr; }
+            .page-header { flex-wrap: wrap; }
+            .status-badge { margin-left: 0; width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- Шапка -->
+        <header class="page-header">
+            <a href="index.html" class="back-btn" title="На главную">&larr;</a>
+            <h1>🎞️ Каталог</h1>
+            <span class="status-badge" id="counterBadge">0 тайтлов</span>
+        </header>
+
+        <!-- Поиск и фильтры -->
+        <section class="card">
+            <h3>Поиск и фильтры</h3>
+            <input type="text" class="search-box" id="searchInput" placeholder="🔍 Поиск по названию… (например, «Интерстеллар»)">
+            <div class="filter-groups">
+                <div class="filter-row">
+                    <span class="filter-label">Тип:</span>
+                    <div class="filter-chip active" data-type="all">Все</div>
+                    <div class="filter-chip" data-type="movie">🎬 Кино</div>
+                    <div class="filter-chip" data-type="series">📺 Сериалы</div>
+                    <div class="filter-chip" data-type="anime">🌸 Аниме</div>
+                    <div class="filter-chip" data-type="cartoon">🧸 Мультсериалы</div>
+                </div>
+                <div class="filter-row">
+                    <span class="filter-label">Жанр:</span>
+                    <div class="filter-chip active" data-genre="all">Все</div>
+                    <div class="filter-chip" data-genre="sci-fi">Sci-Fi</div>
+                    <div class="filter-chip" data-genre="drama">Драма</div>
+                    <div class="filter-chip" data-genre="fantasy">Фэнтези</div>
+                    <div class="filter-chip" data-genre="thriller">Триллер</div>
+                </div>
+            </div>
+            <p class="filter-hint" id="filterHint">Показаны все тайтлы</p>
+        </section>
+
+        <!-- Каталог -->
+        <section class="catalog-grid" id="catalogGrid">
+            <!-- Карточки рендерятся из JS-массива -->
+        </section>
+
+        <footer>🎬 КиноТрекер · Каталог · <a href="index.html" style="color:var(--accent-gold)">На главную</a></footer>
+
+    </div>
+
+    <script>
+        // ===== БАЗА ФИЛЬМОВ (можно пополнять) =====
+        const FILMS = [
+            { id: 1,  title: 'Интерстеллар',            type: 'movie',   genre: 'sci-fi',   year: 2014, time: '2ч 49м', rating: 8.6, emoji: '🚀', desc: 'Фермер и команда учёных ищут новый дом для человечества сквозь червоточину.' },
+            { id: 2,  title: 'Игра престолов',          type: 'series',  genre: 'fantasy',  year: 2011, time: '8 сезонов', rating: 9.0, emoji: '❄️', desc: 'Борьба великих домов за Железный трон Вестероса и зима, которая уже близко.' },
+            { id: 3,  title: 'Тьма (Dark)',             type: 'series',  genre: 'thriller', year: 2017, time: '3 сезона',  rating: 8.7, emoji: '🕳️', desc: 'Немецкий городок, временные петли и четыре семьи, связанных тайной пещеры.' },
+            { id: 4,  title: 'Клинок, рассекающий демонов', type: 'anime', genre: 'fantasy', year: 2019, time: '5 сезонов', rating: 8.9, emoji: '🌸', desc: 'Танджиро становится охотником на демонов, чтобы спасти сестру Незуко.' },
+            { id: 5,  title: 'Гравити Фолз',            type: 'cartoon', genre: 'fantasy',  year: 2012, time: '2 сезона',  rating: 8.9, emoji: '🧸', desc: 'Близнецы Диппер и Мэйбл проводят каникулы у дяди в таинственном городке.' },
+            { id: 6,  title: 'Начало (Inception)',      type: 'movie',   genre: 'sci-fi',   year: 2010, time: '2ч 28м', rating: 8.8, emoji: '🌀', desc: 'Команда мастеров сна внедряет идею в разум магната через сны в снах.' },
+            { id: 7,  title: 'Во все тяжкие',           type: 'series',  genre: 'drama',    year: 2008, time: '5 сезонов', rating: 9.1, emoji: '🧪', desc: 'Школьный учитель химии становится одним из самых опасных наркобаронов.' },
+            { id: 8,  title: 'Дюна',                    type: 'movie',   genre: 'sci-fi',   year: 2021, time: '2ч 35м', rating: 8.2, emoji: '🏜️', desc: 'Племя Атрейдесов вступает в войну за планету с ценнейшим ресурсом — специей.' },
+            { id: 9,  title: 'Ходячий замок',           type: 'anime',   genre: 'fantasy',  year: 2004, time: '1ч 59м', rating: 8.7, emoji: '🏰', desc: 'Девушка Софи превращена в старуху и ищет помощи у загадочного волшебника Хаула.' },
+            { id: 10, title: 'Джентльмены',             type: 'movie',   genre: 'thriller', year: 2019, time: '1ч 53м', rating: 8.3, emoji: '🎩', desc: 'Американец продаёт лондонский марихуанный бизнес, и начинается охота за империей.' },
+        ];
+
+        // ===== СОСТОЯНИЕ =====
+        let activeType  = 'all';
+        let activeGenre = 'all';
+        let searchText  = '';
+
+        // Сюда записываются статусы, отмеченные пользователем (в этой сессии)
+        const userStates = {};
+
+        const STATE_LABELS = {
+            want:     { tag: 'tag-want',     text: 'Хочу посмотреть' },
+            watching: { tag: 'tag-watching', text: 'Смотрю' },
+            finished: { tag: 'tag-finished', text: 'Досмотрено' }
+        };
+
+        const grid  = document.getElementById('catalogGrid');
+        const hint  = document.getElementById('filterHint');
+        const badge = document.getElementById('counterBadge');
+        const searchInput = document.getElementById('searchInput');
+
+        // ===== РЕНДЕР КАТАЛОГА =====
+        function renderCatalog() {
+            grid.innerHTML = '';
+
+            const visible = FILMS.filter(f => {
+                const byType  = activeType  === 'all' || f.type === activeType;
+                const byGenre = activeGenre === 'all' || f.genre === activeGenre;
+                const byText  = f.title.toLowerCase().includes(searchText);
+                return byType && byGenre && byText;
+            });
+
+            if (!visible.length) {
+                grid.innerHTML = '<div class="empty-result" style="grid-column:1/-1">🍿 Ничего не найдено.<br>Попробуй другой запрос или сбрось фильтры.</div>';
+            }
+
+            visible.forEach((f, i) => {
+                const state = userStates[f.id];
+                const item = document.createElement('div');
+                item.className = 'catalog-item' + (state ? ' is-' + state : '');
+                item.style.animationDelay = (i * 0.05) + 's';
+                item.dataset.id = f.id;
+
+                const stateTag = state
+                    ? `<span class="state-tag ${STATE_LABELS[state].tag}">${STATE_LABELS[state].text}</span>`
+                    : '';
+
+                item.innerHTML = `
+                    <div class="item-top">
+                        <div class="poster-mini" data-emoji="${f.emoji}">
+                            <div class="film-strip"></div>
+                        </div>
+                        <div>
+                            <div class="item-title">${f.title}</div>
+                            <div class="item-meta">${typeLabel(f.type)} · ${f.year} · ${f.time}</div>
+                            <div class="item-meta" style="margin-top:6px">
+                                <span class="kp-rating">★ ${f.rating}</span> ${stateTag}
+                            </div>
+                        </div>
+                    </div>
+                    <p class="item-desc">${f.desc}</p>
+                    <div class="item-actions">
+                        <button class="mini-btn" data-action="want">📋 Хочу</button>
+                        <button class="mini-btn" data-action="watching">👁️ Смотрю</button>
+                        <button class="mini-btn" data-action="finished">✅ Посмотрел</button>
+                    </div>
+                `;
+                grid.appendChild(item);
+            });
+
+            updateHint(visible.length);
+        }
+
+        function typeLabel(type) {
+            return { movie: 'Кино', series: 'Сериал', anime: 'Аниме', cartoon: 'Мультсериал' }[type];
+        }
+
+        function updateHint(count) {
+            const parts = [];
+            if (activeType !== 'all')  parts.push('тип: «' + typeLabel(activeType) + '»');
+            if (activeGenre !== 'all') parts.push('жанр: «' + genreLabel(activeGenre) + '»');
+            if (searchText) parts.push('поиск: «' + searchText + '»');
+            hint.textContent = parts.length
+                ? `Фильтры (${parts.join(', ')}) — найдено ${count}`
+                : `Показаны все ${FILMS.length} тайтлов`;
+        }
+
+        function genreLabel(genre) {
+            return { 'sci-fi': 'Sci-Fi', drama: 'Драма', fantasy: 'Фэнтези', thriller: 'Триллер' }[genre];
+        }
+
+        // ===== ФИЛЬТРЫ =====
+        function setupFilters(group) {
+            const chips = document.querySelectorAll(`[data-${group}]`);
+            chips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    chips.forEach(c => c.classList.remove('active'));
+                    chip.classList.add('active');
+                    if (group === 'type')  activeType  = chip.dataset.type;
+                    if (group === 'genre') activeGenre = chip.dataset.genre;
+                    renderCatalog();
+                });
+            });
+        }
+        setupFilters('type');
+        setupFilters('genre');
+
+        // ===== ПОИСК =====
+        searchInput.addEventListener('input', e => {
+            searchText = e.target.value.trim().toLowerCase();
+            renderCatalog();
+        });
+
+        // ===== КНОПКИ СТАТУСОВ =====
+        grid.addEventListener('click', e => {
+            const btn = e.target.closest('.mini-btn');
+            if (!btn) return;
+
+            const item = btn.closest('.catalog-item');
+            const id = Number(item.dataset.id);
+            const action = btn.dataset.action;
+
+            // Повторное нажатие на тот же статус — снимает его
+            userStates[id] = (userStates[id] === action) ? null : action;
+
+            // Журнал на главной потом подхватит это из localStorage
+            try {
+                localStorage.setItem('kinotracker_states', JSON.stringify(userStates));
+            } catch (err) {}
+
+            renderCatalog();
+        });
+
+        // Восстановить сохранённые статусы (чтобы не терялись при перезагрузке)
+        try {
+            const saved = localStorage.getItem('kinotracker_states');
+            if (saved) Object.assign(userStates, JSON.parse(saved));
+        } catch (err) {}
+
+        // Обновить бейдж в шапке
+        function updateBadge() {
+            const watching = Object.values(userStates).filter(s => s === 'watching').length;
+            badge.textContent = watching
+                ? `Смотрю ${watching} ${plural(watching)}`
+                : 'Каталог фильмов';
+        }
+        function plural(n) {
+            const mod10 = n % 10, mod100 = n % 100;
+            if (mod10 === 1 && mod100 !== 11) return 'тайтл';
+            if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'тайтла';
+            return 'тайтлов';
+        }
+
+        // Первая отрисовка
+        renderCatalog();
+        updateBadge();
+    </script>
+</body>
+</html>
