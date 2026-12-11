@@ -1,362 +1,550 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Умный дом — Профиль</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: Arial, sans-serif;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Профиль — Кинотека</title>
+<style>
+:root {
+    /* Кино-палитра: тёмно-фиолетовый фон, золотые и красные акценты */
+    --bg-gradient-start: #4f2a57;
+    --bg-gradient-end: #1a0b21;
+
+    --dark-bg: #0f0a14;
+    --card-bg: #1c1625;
+    --card-border: #2f2440;
+    --card-border-hover: #4a3866;
+
+    --accent-red: #ff4757;
+    --accent-orange: #ffa502;
+    --accent-gold: #feca57;
+    --accent-blue: #60a5fa;
+    --accent-green: #4ade80;
+    --accent-purple: #8b5cf6;
+
+    --text-main: #ffffff;
+    --text-muted: #a0a0b3;
+
+    --glass-bg: rgba(255, 255, 255, 0.08);
+    --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.4);
+
+    --radius-lg: 24px;
+    --radius-md: 12px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: var(--text-main);
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background: var(--dark-bg);
+    position: relative;
+}
+
+ul { list-style: none; }
+a { text-decoration: none; color: inherit; }
+
+/* =========================================
+   2. ФОН И ДЕКОР — «луч проектора»
+   ========================================= */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(160deg, var(--bg-gradient-start) 0%, transparent 40%, var(--bg-gradient-end) 100%);
+    opacity: 0.55;
+    z-index: -3;
+}
+
+body::after {
+    content: '';
+    position: fixed;
+    top: -220px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 700px;
+    height: 500px;
+    background: radial-gradient(ellipse at center, rgba(254, 202, 87, 0.13), transparent 65%);
+    z-index: -2;
+    pointer-events: none;
+}
+
+/* Пылинки в луче — добавляются скриптом как .particle */
+.particle {
+    position: fixed;
+    border-radius: 50%;
+    background: rgba(254, 202, 87, 0.35);
+    pointer-events: none;
+    z-index: -1;
+    animation: float linear infinite;
+}
+
+@keyframes float {
+    0%   { transform: translateY(0) scale(1); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 0.7; }
+    100% { transform: translateY(-100vh) scale(0.4); opacity: 0; }
+}
+
+/* =========================================
+   3. МАКЕТ И ШАПКА
+   ========================================= */
+.container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    position: relative;
+}
+
+.page-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.back-btn {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    background: var(--glass-bg);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: 1.2rem;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+.back-btn:hover {
+    transform: translateX(-3px);
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.page-header h1 {
+    color: var(--accent-gold);
+    font-size: 1.6rem;
+    font-weight: 600;
+}
+
+.status-badge {
+    margin-left: auto;
+    font-size: 13px;
+    padding: 5px 14px;
+    border-radius: 12px;
+    background: var(--glass-bg);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+footer {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 24px;
+    border-top: 1px solid var(--card-border);
+    font-size: 0.9rem;
+    margin-top: 20px;
+}
+footer a { color: var(--accent-gold); }
+
+/* =========================================
+   4. КАРТОЧКИ
+   ========================================= */
+.card {
+    background: var(--card-bg);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow-soft);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    margin-bottom: 16px;
+}
+.card:hover {
+    transform: translateY(-4px);
+    border-color: var(--card-border-hover);
+}
+.card h2, .card h3 {
+    color: var(--accent-gold);
+    margin-bottom: 10px;
+    font-size: 1.1rem;
+}
+
+/* =========================================
+   7. ПРОГРЕСС-БАРЫ
+   ========================================= */
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--card-border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent-gold), var(--accent-orange));
+    border-radius: 4px;
+    transition: width 0.6s ease;
+}
+.progress-label {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-top: 6px;
+}
+
+/* =========================================
+   10. ЖУРНАЛ (лог событий)
+   ========================================= */
+.log { max-height: 220px; overflow-y: auto; }
+
+.log-item {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 0.88rem;
+    display: flex;
+    gap: 8px;
+}
+.log-item:last-child { border-bottom: none; }
+.log-item .time {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    flex-shrink: 0;
+}
+.log-item.action  { color: var(--accent-gold); }
+.log-item.success { color: var(--accent-green); }
+.log-item.muted   { color: var(--text-muted); }
+
+/* =========================================
+   13. СТАТИСТИКА
+   ========================================= */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+}
+.stat-box {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: transform 0.2s, border-color 0.2s;
+}
+.stat-box:hover {
+    transform: translateY(-3px);
+    border-color: var(--card-border-hover);
+}
+.stat-box .value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent-gold);
+}
+.stat-box .label {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+/* =========================================
+   18. ПРОФИЛЬ
+   ========================================= */
+.profile-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+.profile-avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    border: 3px solid var(--accent-gold);
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.profile-avatar:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(254, 202, 87, 0.3);
+}
+.profile-name {
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+.profile-sub {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.goal-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 0.9rem;
+}
+.goal-row:last-child { border-bottom: none; }
+.goal-row .goal-name  { color: var(--text-muted); flex: 1; }
+.goal-row .goal-value { color: var(--accent-gold); font-weight: 600; }
+
+/* Чипы достижений */
+.achievements {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.ach-chip {
+    padding: 6px 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(254, 202, 87, 0.35);
+    background: rgba(254, 202, 87, 0.1);
+    color: var(--accent-gold);
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: transform 0.2s;
+}
+.ach-chip:hover { transform: translateY(-2px); }
+.ach-chip.locked {
+    border-color: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    filter: grayscale(1);
+}
+
+/* =========================================
+   19. АДАПТИВНОСТЬ
+   ========================================= */
+@media (max-width: 768px) {
+    .container { padding: 24px 15px; }
+
+    .page-header { flex-wrap: wrap; }
+    .status-badge {
+        margin-left: 0;
+        width: 100%;
+        text-align: center;
     }
 
-    body {
-      background: #1e1f26;
-      color: #fff;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 40px 16px;
-    }
-
-    .profile {
-      background: #2a2c36;
-      border-radius: 16px;
-      padding: 30px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-      width: 100%;
-      max-width: 600px;
-    }
-
-    /* Шапка профиля */
-    .profile-header {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      margin-bottom: 24px;
-    }
-
-    .avatar {
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
-      background: #4a5fc1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 36px;
-      cursor: pointer;
-      border: 3px solid #4a5fc1;
-      transition: border-color 0.3s;
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-
-    .avatar:hover { border-color: #7a8fe0; }
-    .avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .user-info h2 { font-size: 20px; margin-bottom: 6px; }
-    .user-info p { color: #9aa0b5; font-size: 14px; }
-
-    /* Редактируемое имя */
-    .edit-name {
-      display: none;
-      background: #1e1f26;
-      border: 1px solid #4a5fc1;
-      border-radius: 8px;
-      color: #fff;
-      padding: 6px 10px;
-      font-size: 18px;
-      width: 100%;
-      max-width: 220px;
-      margin-bottom: 6px;
-    }
-
-    .edit-name.visible { display: block; }
-
-    /* Статистика */
-    .stats {
-      display: flex;
-      justify-content: space-around;
-      background: #1e1f26;
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 24px;
-    }
-
-    .stat {
-      text-align: center;
-    }
-
-    .stat b { display: block; font-size: 20px; color: #4a5fc1; }
-    .stat span { font-size: 12px; color: #9aa0b5; }
-
-    /* Список фильмов */
-    h3 { font-size: 16px; margin-bottom: 12px; }
-
-    .movie {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #1e1f26;
-      border-radius: 10px;
-      padding: 12px 16px;
-      margin-bottom: 10px;
-      transition: background 0.3s;
-    }
-
-    .movie:hover { background: #262934; }
-
-    .movie-info b { display: block; font-size: 14px; }
-    .movie-info span { font-size: 12px; color: #9aa0b5; }
-
-    .movie button {
-      background: #c0392b;
-      border: none;
-      border-radius: 8px;
-      color: #fff;
-      padding: 6px 12px;
-      font-size: 12px;
-      cursor: pointer;
-      transition: background 0.3s;
-    }
-
-    .movie button:hover { background: #a53125; }
-
-    /* Форма добавления */
-    .add-form {
-      display: flex;
-      gap: 8px;
-      margin-top: 16px;
-    }
-
-    .add-form input {
-      flex: 1;
-      background: #1e1f26;
-      border: 1px solid #3a3d4a;
-      border-radius: 10px;
-      color: #fff;
-      padding: 10px 14px;
-      font-size: 14px;
-    }
-
-    .add-form input:focus { outline: none; border-color: #4a5fc1; }
-
-    .add-form button {
-      background: #2e9e5b;
-      border: none;
-      border-radius: 10px;
-      color: #fff;
-      padding: 10px 18px;
-      font-size: 14px;
-      cursor: pointer;
-      transition: background 0.3s;
-    }
-
-    .add-form button:hover { background: #27894e; }
-
-    .empty {
-      color: #9aa0b5;
-      font-size: 13px;
-      text-align: center;
-      padding: 20px;
-    }
-
-    /* Навигация */
-    .nav {
-      margin-top: 24px;
-      text-align: center;
-    }
-
-    .nav a {
-      color: #4a5fc1;
-      text-decoration: none;
-      font-size: 14px;
-    }
-
-    .nav a:hover { text-decoration: underline; }
-  </style>
+    .profile-card { flex-direction: column; text-align: center; }
+}
+</style>
 </head>
 <body>
-  <div class="profile">
-    <div class="profile-header">
-      <div class="avatar" id="avatar" title="Сменить аватар">👤</div>
-      <div class="user-info">
-        <h2 id="userName">Кинолюбитель</h2>
-        <p>Смотрит фильмы с 2024 года</p>
-      </div>
+
+<div class="container">
+
+    <div class="page-header">
+        <a class="back-btn" href="index.html" title="На главную">←</a>
+        <h1>👤 Мой профиль</h1>
+        <span class="status-badge" id="memberSince">участник</span>
     </div>
 
-    <div class="stats">
-      <div class="stat"><b id="statWatched">0</b><span>Просмотрено</span></div>
-      <div class="stat"><b id="statFavorites">0</b><span>Любимых</span></div>
-      <div class="stat"><b id="statPlanned">0</b><span>В планах</span></div>
+    <!-- Карточка профиля -->
+    <div class="card">
+        <div class="profile-card">
+            <div class="profile-avatar" id="avatar" title="Сменить эмодзи">🎬</div>
+            <div>
+                <div class="profile-name" id="profileName" title="Нажмите, чтобы изменить">Киноман</div>
+                <div class="profile-sub" id="profileSub">Любитель хорошего кино с 2026 года</div>
+            </div>
+        </div>
     </div>
 
-    <h3>🎬 Мой список фильмов</h3>
-    <div id="movieList"></div>
-
-    <form class="add-form" id="addForm">
-      <input type="text" id="movieInput" placeholder="Название фильма…" maxlength="60">
-      <button type="submit">Добавить</button>
-    </form>
-
-    <div class="nav">
-      <a href="index.html">← На главную</a>
+    <!-- Статистика -->
+    <div class="card">
+        <h2>📊 Моя статистика</h2>
+        <div class="stats-grid">
+            <div class="stat-box"><div class="value" id="statTotal">0</div><div class="label">Всего тайтлов</div></div>
+            <div class="stat-box"><div class="value" id="statFinished">0</div><div class="label">Просмотрено</div></div>
+            <div class="stat-box"><div class="value" id="statWatching">0</div><div class="label">Смотрю</div></div>
+            <div class="stat-box"><div class="value" id="statWant">0</div><div class="label">Хочу посмотреть</div></div>
+            <div class="stat-box"><div class="value" id="statFav">0</div><div class="label">В избранном</div></div>
+            <div class="stat-box"><div class="value" id="statHours">0</div><div class="label">Часов за экраном</div></div>
+        </div>
     </div>
-  </div>
 
-  <input type="file" id="avatarInput" accept="image/*" hidden>
+    <!-- Цели -->
+    <div class="card">
+        <h2>🎯 Цели этого года</h2>
+        <div class="goal-row"><span class="goal-name">Просмотреть 50 тайтлов</span><span class="goal-value" id="goal1">0 / 50</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="goalBar1"></div></div>
+        <div class="progress-label" id="goalLabel1">0% выполнено</div>
 
-  <script>
-    // Данные хранятся в localStorage — профиль сохраняется после перезагрузки
-    const STORAGE_KEY = 'movieProfileData';
+        <div class="goal-row"><span class="goal-name">Добавить 20 тайтлов в избранное</span><span class="goal-value" id="goal2">0 / 20</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="goalBar2"></div></div>
+        <div class="progress-label" id="goalLabel2">0% выполнено</div>
+    </div>
 
-    let profile = {
-      name: 'Кинолюбитель',
-      avatar: null,
-      movies: [
-        { title: 'Интерстеллар', status: 'watched', favorite: true },
-        { title: 'Матрица', status: 'watched', favorite: false },
-        { title: 'Дюна: Часть вторая', status: 'planned', favorite: false }
-      ]
-    };
+    <!-- Достижения -->
+    <div class="card">
+        <h2>🏆 Достижения</h2>
+        <div class="achievements" id="achievements"></div>
+    </div>
 
-    // Загрузка сохранённых данных
-    function load() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) profile = JSON.parse(saved);
-      } catch (e) { /* если данные повреждены — берём дефолт */ }
-      render();
+    <!-- Журнал -->
+    <div class="card">
+        <h2>📜 Последние события</h2>
+        <div class="log" id="log"></div>
+    </div>
+
+</div>
+
+<footer>
+    Кинотека · <a href="index.html">На главную</a>
+</footer>
+
+<script>
+/* ================== ПЫЛИНКИ В ЛУЧЕ ПРОЕКТОРА ================== */
+(function spawnParticles() {
+    const count = 25;
+    for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 4 + 2;
+        p.style.width = size + 'px';
+        p.style.height = size + 'px';
+        p.style.left = (15 + Math.random() * 70) + 'vw';
+        p.style.top = '100vh';
+        p.style.opacity = Math.random() * 0.6 + 0.2;
+        p.style.animationDuration = (Math.random() * 14 + 10) + 's';
+        p.style.animationDelay = (Math.random() * 15) + 's';
+        document.body.appendChild(p);
     }
+})();
 
-    function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+/* ================== ДАННЫЕ ПРОФИЛЯ ================== */
+// Основной хранилище сайта — общий ключ, чтобы статистика совпадала с другими страницами
+const FILMS_KEY = 'kinoteka_films';
+const PROFILE_KEY = 'kinoteka_profile';
+
+const DEFAULT_FILMS = [
+    { title: 'Интерстеллар', emoji: '🚀', year: 2014, genre: 'sci-fi', status: 'finished', rating: 9 },
+    { title: 'Дюна', emoji: '🏜️', year: 2021, genre: 'sci-fi', status: 'watching', episode: 4, total: 8, rating: 8 },
+    { title: 'Бегущий по лезвию 2049', emoji: '🌃', year: 2017, genre: 'sci-fi', status: 'want', rating: 0 },
+    { title: 'Ежик в тумане', emoji: '🌫️', year: 1975, genre: 'animation', status: 'finished', rating: 10 },
+    { title: 'Джентльмены', emoji: '🎩', year: 2019, genre: 'comedy', status: 'finished', rating: 9 },
+    { title: 'Оппенгеймер', emoji: '💥', year: 2023, genre: 'drama', status: 'watching', episode: 1, total: 3, rating: 0 }
+];
+
+const DEFAULT_PROFILE = { name: 'Киноман', avatar: '🎬', since: '2026' };
+
+function load(key, fallback) {
+    try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+        return fallback;
     }
+}
 
-    // Отрисовка всего профиля
-    function render() {
-      // Аватар
-      const avatar = document.getElementById('avatar');
-      if (profile.avatar) {
-        avatar.innerHTML = '<img src="' + profile.avatar + '" alt="Аватар">';
-      } else {
-        avatar.textContent = '👤';
-      }
+const films = load(FILMS_KEY, DEFAULT_FILMS);
+const profile = load(PROFILE_KEY, DEFAULT_PROFILE);
 
-      // Имя
-      document.getElementById('userName').textContent = profile.name;
+/* ================== ШАПКА И КАРТОЧКА ПРОФИЛЯ ================== */
+document.getElementById('avatar').textContent = profile.avatar;
+document.getElementById('profileName').textContent = profile.name;
+document.getElementById('profileSub').textContent =
+    'Любитель хорошего кино с ' + profile.since + ' года';
+document.getElementById('memberSince').textContent = '🎬 с ' + profile.since + ' года';
 
-      // Статистика
-      document.getElementById('statWatched').textContent =
-        profile.movies.filter(m => m.status === 'watched').length;
-      document.getElementById('statFavorites').textContent =
-        profile.movies.filter(m => m.favorite).length;
-      document.getElementById('statPlanned').textContent =
-        profile.movies.filter(m => m.status === 'planned').length;
-
-      // Список фильмов
-      const list = document.getElementById('movieList');
-      list.innerHTML = '';
-
-      if (profile.movies.length === 0) {
-        list.innerHTML = '<div class="empty">Список пуст. Добавь первый фильм! 🍿</div>';
-        return;
-      }
-
-      profile.movies.forEach((movie, index) => {
-        const statusText = movie.status === 'watched' ? 'Просмотрено' : 'В планах';
-        const fav = movie.favorite ? '⭐ ' : '';
-
-        const row = document.createElement('div');
-        row.className = 'movie';
-        row.innerHTML =
-          '<div class="movie-info"><b>' + fav + movie.title + '</b>' +
-          '<span>' + statusText + '</span></div>';
-
-        const btn = document.createElement('button');
-        btn.textContent = movie.status === 'watched' ? 'В планах' : 'Просмотрено';
-        btn.addEventListener('click', () => {
-          movie.status = movie.status === 'watched' ? 'planned' : 'watched';
-          save();
-          render();
-        });
-
-        // Удаление по двойному клику на кнопку смены статуса не нужно —
-        // добавим отдельное удаление через контекстное меню
-        row.addEventListener('contextmenu', (e) => {
-          e.preventDefault();
-          profile.movies.splice(index, 1);
-          save();
-          render();
-        });
-
-        row.appendChild(btn);
-        list.appendChild(row);
-      });
+// Смена имени по клику
+document.getElementById('profileName').addEventListener('click', function () {
+    const name = prompt('Как вас зовут?', profile.name);
+    if (name && name.trim()) {
+        profile.name = name.trim();
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+        this.textContent = profile.name;
+        addLog('Имя профиля изменено на «' + profile.name + '»', 'action');
     }
+});
 
-    // Добавление фильма
-    document.getElementById('addForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('movieInput');
-      const title = input.value.trim();
-      if (!title) return;
-      profile.movies.push({ title: title, status: 'planned', favorite: false });
-      input.value = '';
-      save();
-      render();
-    });
+// Смена эмодзи-аватара по клику
+const AVATARS = ['🎬', '🍿', '🎭', '🌟', '🚀', '👽', '🤖', '🍿', '🦇', '🕷️'];
+document.getElementById('avatar').addEventListener('click', function () {
+    const next = AVATARS[(AVATARS.indexOf(profile.avatar) + 1) % AVATARS.length];
+    profile.avatar = next;
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    this.textContent = next;
+    addLog('Смена аватара → ' + next, 'muted');
+});
 
-    // Смена аватара по клику
-    document.getElementById('avatar').addEventListener('click', () => {
-      document.getElementById('avatarInput').click();
-    });
+/* ================== СТАТИСТИКА ================== */
+const total = films.length;
+const finished = films.filter(f => f.status === 'finished').length;
+const watching = films.filter(f => f.status === 'watching').length;
+const want = films.filter(f => f.status === 'want').length;
+const fav = films.filter(f => f.favorite).length;
 
-    document.getElementById('avatarInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        profile.avatar = reader.result;
-        save();
-        render();
-      };
-      reader.readAsDataURL(file);
-    });
+// Средняя длительность фильма ~ 2 часа: пересмотренные тайтлы считаем полностью
+const avgLen = 2;
+const hours = finished * avgLen;
 
-    // Смена имени по двойному клику
-    document.getElementById('userName').addEventListener('dblclick', () => {
-      const h2 = document.getElementById('userName');
-      const input = document.createElement('input');
-      input.className = 'edit-name visible';
-      input.value = profile.name;
-      input.maxLength = 30;
-      h2.replaceWith(input);
-      input.focus();
-      input.select();
+document.getElementById('statTotal').textContent = total;
+document.getElementById('statFinished').textContent = finished;
+document.getElementById('statWatching').textContent = watching;
+document.getElementById('statWant').textContent = want;
+document.getElementById('statFav').textContent = fav;
+document.getElementById('statHours').textContent = hours;
 
-      function commit() {
-        profile.name = input.value.trim() || profile.name;
-        save();
-        render();
-      }
+/* ================== ЦЕЛИ ================== */
+function renderGoal(prefix, current, target) {
+    const pct = Math.min(100, Math.round((current / target) * 100));
+    document.getElementById('goal' + prefix).textContent = current + ' / ' + target;
+    document.getElementById('goalBar' + prefix).style.width = pct + '%';
+    document.getElementById('goalLabel' + prefix).textContent = pct + '% выполнено';
+}
+renderGoal(1, finished, 50);
+renderGoal(2, fav, 20);
 
-      input.addEventListener('blur', commit);
-      input.addEventListener('keydown', (ev) => {
-        if (ev.key === 'Enter') input.blur();
-      });
-    });
+/* ================== ДОСТИЖЕНИЯ ================== */
+const achievements = [
+    { icon: '🥇', name: 'Первый просмотр', unlocked: finished >= 1 },
+    { icon: '🎞️', name: '5 тайтлов в коллекции', unlocked: total >= 5 },
+    { icon: '❤️', name: 'Первая «любимая»', unlocked: fav >= 1 },
+    { icon: '🦉', name: 'Ночной сеанс', unlocked: finished >= 3 },
+    { icon: '🏆', name: 'Киноман года', unlocked: finished >= 10 }
+];
 
-    load();
-  </script>
+document.getElementById('achievements').innerHTML = achievements.map(a =>
+    `<span class="ach-chip ${a.unlocked ? '' : 'locked'}">${a.icon} ${a.name}</span>`
+).join('');
+
+/* ================== ЖУРНАЛ СОБЫТИЙ ================== */
+const LOG_KEY = 'kinoteka_log';
+let logs = load(LOG_KEY, [
+    { time: 'сегодня', text: 'Добавлен «Оппенгеймер» — смотрю серию 1 из 3', type: 'action' },
+    { time: 'вчера', text: '«Джентльмены» оценены на 9 ★', type: 'success' },
+    { time: 'вчера', text: '«Ежик в тумане» — просмотр завершён', type: 'success' },
+    { time: '3 дня назад', text: '«Бегущий по лезвию 2049» добавлен в «Хочу посмотреть»', type: 'muted' }
+]);
+
+function addLog(text, type) {
+    logs.unshift({ time: 'сейчас', text: text, type: type });
+    localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+    renderLog();
+}
+
+function renderLog() {
+    document.getElementById('log').innerHTML = logs.slice(0, 10).map(l =>
+        `<div class="log-item ${l.type}"><span class="time">${l.time}</span><span>${l.text}</span></div>`
+    ).join('');
+}
+renderLog();
+</script>
+
 </body>
 </html>
-
