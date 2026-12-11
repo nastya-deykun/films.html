@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Умный дом — Просмотр</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #1e1f26;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+
+    .page {
+      background: #2a2c36;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      width: 100%;
+      max-width: 640px;
+    }
+
+    h1 { font-size: 22px; margin-bottom: 20px; }
+
+    /* Экран плеера */
+    .player {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #12131a;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #9aa0b5;
+      font-size: 15px;
+      text-align: center;
+      padding: 20px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .player .big-icon { font-size: 48px; }
+
+    /* Заголовок во время просмотра */
+    .player .now-playing {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      font-size: 13px;
+      color: #cdd2e0;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    /* Видео, когда выбран файл */
+    .player video {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      background: #000;
+    }
+
+    /* Кнопки выбора фильма */
+    .choose-file {
+      background: #4a5fc1;
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      padding: 10px 18px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .choose-file:hover { background: #5a6fd1; }
+
+    /* Список «что посмотреть» */
+    h3 { font-size: 16px; margin-bottom: 12px; }
+
+    .watch-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #1e1f26;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+      transition: background 0.3s;
+    }
+
+    .watch-item:hover { background: #262934; }
+
+    .watch-item b { font-size: 14px; display: block; }
+    .watch-item span { font-size: 12px; color: #9aa0b5; }
+
+    .watch-item .actions { display: flex; gap: 8px; }
+
+    .watch-item button {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      color: #fff;
+      transition: background 0.3s;
+    }
+
+    .btn-play { background: #2e9e5b; }
+    .btn-play:hover { background: #27894e; }
+
+    .btn-fav { background: transparent; border: 1px solid #4a5fc1; color: #4a5fc1; }
+    .btn-fav:hover { background: #4a5fc1; color: #fff; }
+
+    /* Действия после просмотра */
+    .after-view {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .after-view button {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .after-view .watched-btn { background: #2e9e5b; }
+    .after-view .watched-btn:hover { background: #27894e; }
+
+    .after-view .fav-btn { background: #4a5fc1; }
+    .after-view .fav-btn:hover { background: #5a6fd1; }
+
+    .after-view .fav-btn.added { background: #c8a217; }
+
+    .empty {
+      color: #9aa0b5;
+      font-size: 14px;
+      text-align: center;
+      padding: 30px 20px;
+      background: #1e1f26;
+      border-radius: 12px;
+    }
+
+    .nav {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      margin-top: 24px;
+    }
+
+    .nav a { color: #4a5fc1; text-decoration: none; font-size: 14px; }
+    .nav a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>▶️ Просмотр фильма</h1>
+
+    <!-- Плеер -->
+    <div class="player" id="player">
+      <div class="big-icon">🍿</div>
+      <div>Выбери фильм из списка ниже,<br>чтобы начать просмотр</div>
+    </div>
+
+    <!-- Действия после просмотра -->
+    <div class="after-view" id="afterView" hidden>
+      <button class="watched-btn" id="markWatched">✓ Отметить «просмотрено»</button>
+      <button class="fav-btn" id="markFav">☆ В избранное</button>
+    </div>
+
+    <!-- Список фильмов -->
+    <h3 style="margin-top: 24px;">🎬 Что посмотреть</h3>
+    <div id="watchList"></div>
+
+    <div class="nav">
+      <a href="index.html">← На главную</a>
+      <a href="profile.html">Профиль 👤</a>
+      <a href="favourites.html">Избранное ⭐</a>
+    </div>
+  </div>
+
+  <input type="file" id="videoInput" accept="video/*" hidden>
+
+  <script>
+    const STORAGE_KEY = 'movieProfileData';
+
+    let profile = { movies: [] };
+    let currentMovie = null;
+
+    function load() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) profile = JSON.parse(saved);
+      } catch (e) { /* повреждённые данные — пустой список */ }
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+    }
+
+    // Отрисовка списка фильмов «в планах» + просмотренных для повторного просмотра
+    function render() {
+      const list = document.getElementById('watchList');
+      list.innerHTML = '';
+
+      if (!profile.movies || profile.movies.length === 0) {
+        list.innerHTML =
+          '<div class="empty">Список пуст. Добавь фильмы в профиле 👤</div>';
+        return;
+      }
+
+      profile.movies.forEach((movie, index) => {
+        const row = document.createElement('div');
+        row.className = 'watch-item';
+
+        const statusText = movie.status === 'watched' ? 'Просмотрено' : 'В планах';
+        row.innerHTML =
+          '<div><b>' + (movie.favorite ? '⭐ ' : '') + movie.title + '</b>' +
+          '<span>' + statusText + '</span></div>';
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const playBtn = document.createElement('button');
+        playBtn.className = 'btn-play';
+        playBtn.textContent = '▶ Смотреть';
+        playBtn.addEventListener('click', () => startWatching(movie));
+
+        const favBtn = document.createElement('button');
+        favBtn.className = 'btn-fav';
+        favBtn.textContent = movie.favorite ? '⭐' : '☆';
+        favBtn.addEventListener('click', () => {
+          movie.favorite = !movie.favorite;
+          save();
+          render();
+        });
+
+        actions.appendChild(playBtn);
+        actions.appendChild(favBtn);
+        row.appendChild(actions);
+        list.appendChild(row);
+      });
+    }
+
+    // Начало просмотра
+    function startWatching(movie) {
+      currentMovie = movie;
+
+      const player = document.getElementById('player');
+      player.innerHTML =
+        '<div class="now-playing">Сейчас смотрите: ' + movie.title + '</div>' +
+        '<div class="big-icon">🎬</div>' +
+        '<div>' + movie.title + '</div>' +
+        '<div style="font-size:12px;">Симуляция просмотра. Подключи свой видеофайл кнопкой ниже.</div>';
+
+      const fileBtn = document.createElement('button');
+      fileBtn.className = 'choose-file';
+      fileBtn.textContent = '📂 Открыть видеофайл';
+      fileBtn.addEventListener('click', () => {
+        document.getElementById('videoInput').click();
+      });
+      player.appendChild(fileBtn);
+
+      document.getElementById('afterView').hidden = false;
+
+      // Сброс состояния кнопки «в избранное»
+      const favBtn = document.getElementById('markFav');
+      favBtn.textContent = movie.favorite ? '⭐ В избранном' : '☆ В избранное';
+      favBtn.classList.toggle('added', movie.favorite);
+    }
+
+    // Подключение своего видеофайла
+    document.getElementById('videoInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file || !currentMovie) return;
+
+      const player = document.getElementById('player');
+      player.innerHTML =
+        '<div class="now-playing">Сейчас смотрите: ' + currentMovie.title + '</div>';
+
+      const video = document.createElement('video');
+      video.controls = true;
+      video.src = URL.createObjectURL(file);
+      video.autoplay = true;
+      player.appendChild(video);
+    });
+
+    // Отметить «просмотрено»
+    document.getElementById('markWatched').addEventListener('click', () => {
+      if (!currentMovie) return;
+      currentMovie.status = 'watched';
+      save();
+      render();
+      document.getElementById('afterView').hidden = true;
+
+      const player = document.getElementById('player');
+      player.innerHTML =
+        '<div class="big-icon">✅</div>' +
+        '<div>«' + currentMovie.title + '» отмечен как просмотренный</div>' +
+        '<div style="font-size:12px;">Статистика в профиле обновилась</div>';
+
+      currentMovie = null;
+    });
+
+    // Добавить в избранное прямо из плеера
+    document.getElementById('markFav').addEventListener('click', () => {
+      if (!currentMovie) return;
+      currentMovie.favorite = !currentMovie.favorite;
+      save();
+      render();
+
+      const btn = document.getElementById('markFav');
+      btn.textContent = currentMovie.favorite ? '⭐ В избранном' : '☆ В избранное';
+      btn.classList.toggle('added', currentMovie.favorite);
+    });
+
+    load();
+    render();
+  </script>
+</body>
+</html>
