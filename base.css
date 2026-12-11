@@ -1,0 +1,831 @@
+/* =========================================================
+   КИНОТРЕКЕР — ЕДИНЫЙ СТИЛЬ САЙТА
+   Файл: style.css
+   Подключается на всех страницах:
+   index.html, films.html, want.html, watch.html,
+   favourites.html, profile.html
+   =========================================================
+   Структура:
+   1. Переменные и сброс
+   2. Фон и декор
+   3. Макет и шапка
+   4. Карточки
+   5. Кнопки
+   6. Чипы и фильтры
+   7. Прогресс-бары
+   8. Статусы и бейджи
+   9. Постеры
+   10. Журнал (лог)
+   11. Формы
+   12. Меню-переходы (главная)
+   13. Статистика (главная, профиль)
+   14. Каталог (films.html)
+   15. Список «Хочу посмотреть» (want.html)
+   16. «Смотрю сейчас» (watch.html)
+   17. Избранное (favourites.html)
+   18. Профиль (profile.html)
+   19. Адаптивность
+   ========================================================= */
+
+/* =========================================
+   1. ПЕРЕМЕННЫЕ И СБРОС
+   ========================================= */
+:root {
+    /* Кино-палитра: тёмно-фиолетовый фон, золото и красные акценты */
+    --bg-gradient-start: #4f2a57;
+    --bg-gradient-end: #1a0b21;
+
+    --dark-bg: #0f0a14;
+    --card-bg: #1c1625;
+    --card-border: #2f2440;
+    --card-border-hover: #4a3866;
+
+    --accent-red: #ff4757;
+    --accent-orange: #ffa502;
+    --accent-gold: #feca57;
+    --accent-blue: #60a5fa;
+    --accent-green: #4ade80;
+    --accent-purple: #8b5cf6;
+
+    --text-main: #ffffff;
+    --text-muted: #a0a0b3;
+
+    --glass-bg: rgba(255, 255, 255, 0.08);
+    --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.4);
+
+    --radius-lg: 24px;
+    --radius-md: 12px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: var(--text-main);
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background: var(--dark-bg);
+    position: relative;
+}
+
+ul { list-style: none; }
+a { text-decoration: none; color: inherit; }
+
+/* =========================================
+   2. ФОН И ДЕКОР — «луч проектора»
+   ========================================= */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(160deg, var(--bg-gradient-start) 0%, transparent 40%, var(--bg-gradient-end) 100%);
+    opacity: 0.55;
+    z-index: -3;
+}
+
+body::after {
+    content: '';
+    position: fixed;
+    top: -220px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 700px;
+    height: 500px;
+    background: radial-gradient(ellipse at center, rgba(254, 202, 87, 0.13), transparent 65%);
+    z-index: -2;
+    pointer-events: none;
+}
+
+/* Пылинки в луче — добавляются скриптом как .particle */
+.particle {
+    position: fixed;
+    border-radius: 50%;
+    background: rgba(254, 202, 87, 0.35);
+    pointer-events: none;
+    z-index: -1;
+    animation: float linear infinite;
+}
+
+@keyframes float {
+    0%   { transform: translateY(0) scale(1); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 0.7; }
+    100% { transform: translateY(-100vh) scale(0.4); opacity: 0; }
+}
+
+/* =========================================
+   3. МАКЕТ И ШАПКА
+   ========================================= */
+.container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    position: relative;
+}
+
+.page-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.back-btn {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    background: var(--glass-bg);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: white;
+    font-size: 1.2rem;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+.back-btn:hover {
+    transform: translateX(-3px);
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.page-header h1 {
+    color: var(--accent-gold);
+    font-size: 1.6rem;
+    font-weight: 600;
+}
+
+.status-badge {
+    margin-left: auto;
+    font-size: 13px;
+    padding: 5px 14px;
+    border-radius: 12px;
+    background: var(--glass-bg);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+/* Цветные варианты бейджа в шапке */
+.status-badge.watching { color: var(--accent-orange); border-color: var(--accent-orange); }
+.status-badge.finished { color: var(--accent-green);  border-color: var(--accent-green); }
+.status-badge.dropped  { color: var(--accent-red);    border-color: var(--accent-red); }
+.status-badge.want     { color: var(--accent-purple); border-color: var(--accent-purple); }
+.status-badge.fav      { color: var(--accent-red);    border-color: var(--accent-red); }
+
+/* Футер — общий для всех страниц */
+footer {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 24px;
+    border-top: 1px solid var(--card-border);
+    font-size: 0.9rem;
+    margin-top: 20px;
+}
+footer a { color: var(--accent-gold); }
+
+/* =========================================
+   4. КАРТОЧКИ
+   ========================================= */
+.card {
+    background: var(--card-bg);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow-soft);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    margin-bottom: 16px;
+}
+.card:hover {
+    transform: translateY(-4px);
+    border-color: var(--card-border-hover);
+}
+.card h2, .card h3 {
+    color: var(--accent-gold);
+    margin-bottom: 10px;
+    font-size: 1.1rem;
+}
+
+/* =========================================
+   5. КНОПКИ
+   ========================================= */
+.btn {
+    padding: 12px 24px;
+    font-size: 15px;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    transition: 0.2s;
+    font-weight: 600;
+    font-family: inherit;
+    text-align: center;
+    display: inline-block;
+}
+.btn:hover  { transform: translateY(-2px); filter: brightness(1.1); }
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-primary  { background: var(--accent-gold);   color: #000; }
+.btn-info     { background: var(--accent-blue);   color: #000; }
+.btn-danger   { background: var(--accent-red);    color: #fff; }
+.btn-secondary{ background: #374151;              color: #fff; }
+.btn-success  { background: var(--accent-green);  color: #000; }
+.btn-want     { background: var(--accent-purple); color: #fff; }
+
+/* Маленькие кнопки на карточках */
+.mini-btn {
+    padding: 9px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: 0.2s;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+    white-space: nowrap;
+}
+.mini-btn:hover  { transform: translateY(-2px); filter: brightness(1.2); }
+.mini-btn:active { transform: scale(0.96); }
+
+.mini-btn.go-watch   { background: var(--accent-orange); color: #000; }
+.mini-btn.go-fav     { background: rgba(255, 255, 255, 0.1); }
+.mini-btn.remove     { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); border-color: rgba(239, 68, 68, 0.35); }
+.mini-btn.gold       { background: var(--accent-gold); color: #000; }
+
+/* =========================================
+   6. ЧИПЫ И ФИЛЬТРЫ
+   ========================================= */
+.filters, .filter-groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+.filter-groups { flex-direction: column; }
+.filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.filter-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    align-self: center;
+    margin-right: 4px;
+}
+
+.filter-chip {
+    padding: 8px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: transparent;
+    color: #fff;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    user-select: none;
+    transition: 0.2s;
+}
+.filter-chip:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+}
+.filter-chip.active {
+    background: #fff;
+    color: var(--bg-gradient-end);
+    font-weight: 600;
+    border-color: #fff;
+    box-shadow: 0 2px 12px rgba(254, 202, 87, 0.35);
+    transform: translateY(-2px);
+}
+
+.filter-hint {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    margin-top: 8px;
+}
+
+/* =========================================
+   7. ПРОГРЕСС-БАРЫ (серии, проценты)
+   ========================================= */
+.progress-track,
+.battery-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--card-border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent-gold), var(--accent-orange));
+    border-radius: 4px;
+    transition: width 0.6s ease;
+}
+
+.progress-label {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-top: 6px;
+}
+
+/* =========================================
+   8. СТАТУСЫ И БЕЙДЖИ НА КАРТОЧКАХ
+   ========================================= */
+.status-line,
+.state-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+.status-watching, .tag-watching { background: rgba(255, 165, 2, 0.2);   color: var(--accent-orange); }
+.status-finished, .tag-finished { background: rgba(74, 222, 128, 0.2);  color: var(--accent-green); }
+.status-dropped,  .tag-dropped  { background: rgba(255, 71, 87, 0.2);   color: var(--accent-red); }
+.status-want,     .tag-want     { background: rgba(139, 92, 246, 0.2);  color: var(--accent-purple); }
+.status-fav                     { background: rgba(255, 71, 87, 0.2);   color: var(--accent-red); }
+
+/* Рейтинги */
+.kp-rating, .rating-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: rgba(254, 202, 87, 0.15);
+    color: var(--accent-gold);
+    font-weight: 700;
+    font-size: 0.8rem;
+}
+
+.star-rating { color: var(--accent-gold); font-size: 18px; white-space: nowrap; }
+.review-text {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.3;
+}
+.rating-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+/* =========================================
+   9. ПОСТЕРЫ
+   ========================================= */
+.poster-placeholder,
+.poster-mini,
+.want-poster,
+.continue-poster {
+    border-radius: 8px;
+    background: linear-gradient(135deg, #2d1b3b, #1a0b21);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.poster-placeholder { width: 88px; height: 124px; font-size: 32px; }
+.poster-placeholder::before { content: attr(data-emoji); position: relative; z-index: 1; }
+
+.poster-mini { width: 64px; height: 92px; font-size: 26px; }
+.poster-mini::before { content: attr(data-emoji); position: relative; z-index: 1; }
+
+.want-poster     { width: 54px; height: 76px; font-size: 24px; }
+.continue-poster { width: 48px; height: 68px; font-size: 20px; }
+
+/* Перфорация киноплёнки на постере */
+.film-strip {
+    position: absolute;
+    inset: 0;
+    border-top: 2px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    pointer-events: none;
+}
+
+/* =========================================
+   10. ЖУРНАЛ (лог событий)
+   ========================================= */
+.log { max-height: 220px; overflow-y: auto; }
+
+.log-item {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 0.88rem;
+    display: flex;
+    gap: 8px;
+}
+.log-item:last-child { border-bottom: none; }
+.log-item .time {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    flex-shrink: 0;
+}
+.log-item.action  { color: var(--accent-gold); }
+.log-item.success { color: var(--accent-green); }
+.log-item.muted   { color: var(--text-muted); }
+
+/* =========================================
+   11. ФОРМЫ
+   ========================================= */
+.search-box,
+.add-input {
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-main);
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.search-box { width: 100%; margin-bottom: 14px; }
+.search-box::placeholder,
+.add-input::placeholder { color: var(--text-muted); }
+
+.search-box:focus,
+.add-input:focus {
+    border-color: var(--accent-gold);
+    box-shadow: 0 0 0 3px rgba(254, 202, 87, 0.15);
+}
+.add-input:focus {
+    border-color: var(--accent-purple);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+}
+
+.add-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.add-input { flex: 1; min-width: 200px; }
+
+.add-select {
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: #241d33;
+    color: var(--text-main);
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    outline: none;
+}
+
+/* =========================================
+   12. МЕНЮ-ПЕРЕХОДЫ (index.html)
+   ========================================= */
+.nav-controls {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+}
+
+.nav-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 15px;
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px 16px;
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: center;
+    transition: all 0.2s ease;
+}
+.nav-item:hover {
+    transform: translateY(-4px);
+    background: rgba(255, 255, 255, 0.12);
+    border-color: var(--accent-gold);
+}
+.nav-item .icon { font-size: 2rem; }
+.nav-item .text { font-weight: 600; }
+.nav-item .hint { font-size: 0.75rem; color: var(--text-muted); }
+
+.nav-item.films:hover     { border-color: var(--accent-gold); }
+.nav-item.want:hover      { border-color: var(--accent-orange); }
+.nav-item.favourites:hover{ border-color: var(--accent-red); }
+.nav-item.watch:hover     { border-color: var(--accent-blue); }
+.nav-item.profile:hover   { border-color: var(--accent-green); }
+
+/* =========================================
+   13. СТАТИСТИКА (index.html, profile.html)
+   ========================================= */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+}
+.stat-box {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.stat-box .value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent-gold);
+}
+.stat-box .label {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+/* «Продолжить просмотр» на главной */
+.continue-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--card-border);
+}
+.continue-item:last-child { border-bottom: none; }
+.continue-info { flex: 1; }
+.continue-info .name { font-weight: 600; }
+.continue-info .meta { font-size: 0.8rem; color: var(--text-muted); }
+.continue-progress {
+    width: 100%;
+    height: 6px;
+    background: var(--card-border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 6px;
+}
+.continue-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-gold), var(--accent-orange));
+    border-radius: 3px;
+}
+
+/* =========================================
+   14. КАТАЛОГ (films.html)
+   ========================================= */
+.catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.catalog-item {
+    background: var(--card-bg);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--card-border);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    animation: fadeIn 0.4s ease;
+}
+.catalog-item:hover {
+    transform: translateY(-5px);
+    border-color: rgba(254, 202, 87, 0.45);
+}
+.catalog-item.hidden { display: none; }
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.item-top { display: flex; gap: 14px; align-items: flex-start; }
+.item-title {
+    color: var(--accent-gold);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+.item-meta {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    margin-top: 4px;
+}
+.item-desc {
+    color: var(--text-muted);
+    font-size: 0.83rem;
+    line-height: 1.45;
+}
+.item-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+}
+
+/* Цветные рамки у отмеченных тайтлов */
+.catalog-item.is-want     { border-color: rgba(139, 92, 246, 0.5); }
+.catalog-item.is-watching { border-color: rgba(255, 165, 2, 0.5); }
+.catalog-item.is-finished { border-color: rgba(74, 222, 128, 0.5); }
+
+.empty-result,
+.empty-state {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 36px 16px;
+    font-size: 0.95rem;
+}
+.empty-state .big { font-size: 2.6rem; margin-bottom: 10px; }
+
+.hint-link {
+    color: var(--accent-purple);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* =========================================
+   15. СПИСОК «ХОЧУ ПОСМОТРЕТЬ» (want.html)
+   ========================================= */
+.want-list { display: flex; flex-direction: column; gap: 12px; }
+
+.want-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    background: rgba(139, 92, 246, 0.07);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    animation: fadeIn 0.4s ease;
+}
+.want-item:hover {
+    transform: translateX(4px);
+    border-color: rgba(139, 92, 246, 0.6);
+}
+
+.want-info { flex: 1; min-width: 0; }
+.want-title { font-weight: 600; font-size: 1rem; }
+.want-meta {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    margin-top: 3px;
+}
+.want-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+/* =========================================
+   16. «СМОТРЮ СЕЙЧАС» (watch.html)
+   ========================================= */
+.watch-list { display: flex; flex-direction: column; gap: 12px; }
+
+.watch-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    background: rgba(255, 165, 2, 0.07);
+    border: 1px solid rgba(255, 165, 2, 0.3);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    animation: fadeIn 0.4s ease;
+}
+.watch-item:hover {
+    transform: translateX(4px);
+    border-color: rgba(255, 165, 2, 0.6);
+}
+
+.watch-info { flex: 1; min-width: 0; }
+.watch-title { font-weight: 600; font-size: 1rem; }
+.watch-meta  { color: var(--text-muted); font-size: 0.78rem; margin-top: 3px; }
+.watch-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+/* =========================================
+   17. ИЗБРАННОЕ (favourites.html)
+   ========================================= */
+.fav-list { display: flex; flex-direction: column; gap: 12px; }
+
+.fav-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    background: rgba(255, 71, 87, 0.07);
+    border: 1px solid rgba(255, 71, 87, 0.3);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    animation: fadeIn 0.4s ease;
+}
+.fav-item:hover {
+    transform: translateX(4px);
+    border-color: rgba(255, 71, 87, 0.6);
+}
+
+.fav-info { flex: 1; min-width: 0; }
+.fav-title { font-weight: 600; font-size: 1rem; }
+.fav-meta  { color: var(--text-muted); font-size: 0.78rem; margin-top: 3px; }
+.fav-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+/* =========================================
+   18. ПРОФИЛЬ (profile.html)
+   ========================================= */
+.profile-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+.profile-avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    border: 3px solid var(--accent-gold);
+    flex-shrink: 0;
+}
+.profile-name {
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+.profile-sub {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+/* Полоски достижений и целей */
+.goal-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 0.9rem;
+}
+.goal-row:last-child { border-bottom: none; }
+.goal-row .goal-name { color: var(--text-muted); flex: 1; }
+.goal-row .goal-value { color: var(--accent-gold); font-weight: 600; }
+
+/* =========================================
+   19. АДАПТИВНОСТЬ
+   ========================================= */
+@media (max-width: 768px) {
+    .container { padding: 24px 15px; }
+
+    .nav-controls,
+    .nav-grid { grid-template-columns: repeat(2, 1fr); }
+
+    .catalog-grid { grid-template-columns: 1fr; }
+
+    .page-header { flex-wrap: wrap; }
+    .status-badge {
+        margin-left: 0;
+        width: 100%;
+        text-align: center;
+    }
+
+    .movie-card { flex-direction: column; text-align: center; }
+    .poster-placeholder { width: 100px; }
+
+    .want-item,
+    .watch-item,
+    .fav-item { flex-wrap: wrap; }
+    .want-actions,
+    .watch-actions,
+    .fav-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .profile-card { flex-direction: column; text-align: center; }
+}
