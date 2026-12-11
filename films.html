@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>КиноТрекер — Главная</title>
+    <style>
+        /* =========================================
+           ПЕРЕМЕННЫЕ И СБРОС — КИНО-СТИЛЬ
+           ========================================= */
+        :root {
+            --bg-gradient-start: #4f2a57;
+            --bg-gradient-end: #1a0b21;
+
+            --dark-bg: #0f0a14;
+            --card-bg: #1c1625;
+
+            --accent-red: #ff4757;
+            --accent-orange: #ffa502;
+            --accent-gold: #feca57; /* Золотой для кино */
+
+            --text-main: #ffffff;
+            --text-muted: #a0a0b3;
+
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.4);
+
+            --radius-lg: 24px;
+            --radius-md: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background: var(--dark-bg);
+        }
+
+        ul { list-style: none; }
+        a { text-decoration: none; color: inherit; }
+
+        /* =========================================
+           МАКЕТ
+           ========================================= */
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .back-btn {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+            background: var(--glass-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            font-size: 1.2rem;
+            transition: all 0.2s ease;
+        }
+        .back-btn:hover {
+            transform: translateX(-3px);
+            background: rgba(255,255,255,0.18);
+            border-color: rgba(255,255,255,0.3);
+        }
+
+        .page-header h1 {
+            color: var(--accent-gold);
+            font-size: 1.6rem;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            margin-left: auto;
+            font-size: 13px;
+            padding: 5px 14px;
+            border-radius: 12px;
+            background: var(--glass-bg);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+        /* Статусы для кино */
+        .status-badge.watching { color: var(--accent-orange); border-color: var(--accent-orange); }
+        .status-badge.finished { color: #4ade80; border-color: #4ade80; }
+        .status-badge.dropped { color: var(--accent-red); border-color: var(--accent-red); }
+
+        /* =========================================
+           КАРТОЧКИ — как в общем стиле (.card)
+           ========================================= */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            border: 1px solid #2a3346;
+            transition: transform 0.2s ease;
+            margin-bottom: 16px;
+        }
+        .card:hover { transform: translateY(-4px); }
+        .card h2, .card h3 {
+            color: var(--accent-gold);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        /* =========================================
+           ФИЛЬТРЫ-ЧИПЫ (Жанры)
+           ========================================= */
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filter-chip {
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: transparent;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            user-select: none;
+            transition: 0.2s;
+        }
+        .filter-chip:hover { background: rgba(255, 255, 255, 0.1); }
+        .filter-chip.active {
+            background: #fff;
+            color: var(--bg-gradient-end);
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /* =========================================
+           КАРТОЧКА СЕРИАЛА
+           ========================================= */
+        .movie-card { display: flex; align-items: center; gap: 20px; }
+        
+        .poster-placeholder {
+            width: 88px;
+            height: 124px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #2d1b3b, #1a0b21);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            position: relative;
+            overflow: hidden;
+        }
+        .poster-placeholder::before {
+            content: "🎬";
+            font-size: 32px;
+        }
+        
+        /* Эффект пленки на постере */
+        .film-strip {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-top: 2px solid rgba(255,255,255,0.1);
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+            pointer-events: none;
+        }
+
+        .movie-info { flex: 1; }
+        .movie-meta {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin: 6px 0 12px;
+        }
+        .movie-meta span { color: var(--text-main); }
+
+        /* Прогресс бар (серии) */
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: #2a3346;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-gold), var(--accent-orange));
+            border-radius: 4px;
+            transition: width 0.6s ease;
+        }
+        .progress-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 6px;
+        }
+
+        /* Статусная полоска под названием */
+        .status-line {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .status-watching { background: rgba(255, 165, 2, 0.2); color: var(--accent-orange); }
+        .status-finished { background: rgba(74, 222, 128, 0.2); color: #4ade80; }
+        .status-dropped { background: rgba(239, 68, 68, 0.2); color: var(--accent-red); }
+        .status-want { background: rgba(136, 47, 208, 0.2); color: #8b5cf6; }
+
+        /* =========================================
+           ОЦЕНКА И РЕЦЕНЗИЯ
+           ========================================= */
+        .rating-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .star-rating {
+            color: var(--accent-gold);
+            font-size: 18px;
+        }
+        .review-text {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.3;
+        }
+
+        /* =========================================
+           КНОПКИ УПРАВЛЕНИЯ (Навигация)
+           ========================================= */
+        .nav-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .btn {
+            padding: 14px 24px;
+            font-size: 15px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            transition: 0.2s;
+            font-weight: 600;
+            text-align: center;
+        }
+        .btn:active { transform: scale(0.97); }
+
+        /* Цвета кнопок под стиль */
+        .btn-primary { background: var(--accent-gold); color: #000; } 
+        .btn-info { background: #60a5fa; color: #000; }     
+        .btn-danger { background: var(--accent-red); color: #fff; }   
+        .btn-secondary { background: #374151; color: #fff; }
+        .btn-success { background: #4ade80; color: #000; }
+
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Журнал событий (рецензии) */
+        .log { max-height: 220px; overflow-y: auto; }
+        .log-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #2a3346;
+            font-size: 0.88rem;
+            display: flex;
+            gap: 8px;
+        }
+        .log-item .time { color: var(--text-muted); font-size: 0.78rem; flex-shrink: 0; }
+        .log-item.action { color: var(--accent-gold); }
+        .log-item.success { color: #4ade80; }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .container { padding: 24px 15px; }
+            .nav-controls { grid-template-columns: 1fr; }
+            .movie-card { flex-direction: column; text-align: center; }
+            .poster-placeholder { width: 100%; height: 140px; border-radius: 0; }
+            .page-header { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- Заголовок и статус -->
+        <header class="page-header">
+            <a href="index.html" class="back-btn" title="Вернуться в меню">&larr;</a>
+            <h1>🎬 КиноТрекер</h1>
+            <span class="status-badge" id="statusBadge">Смотрю 3 тайтла</span>
+        </header>
+
+        <!-- Навигация по страницам (5 кнопок) -->
+        <section class="card">
+            <h3>Быстрое меню</h3>
+            <div class="nav-controls">
+                <button class="btn btn-primary" onclick="alert('Переход на страницу "Моя коллекция"')">📚 Моя коллекция</button>
+                <button class="btn btn-info" onclick="alert('Переход на страницу "Хочу посмотреть"')">📋 Хочу посмотреть</button>
+                <button class="btn btn-success" onclick="alert('Переход на страницу "История просмотров"')">🕒 История</button>
+                <button class="btn btn-secondary" onclick="alert('Переход на страницу "Рекомендации"')">💡 Рекомендации</button>
+                <button class="btn btn-danger" onclick="alert('Переход на страницу "Настройки"')">⚙️ Настройки</button>
+            </div>
+        </section>
+
+        <!-- Фильтры жанров -->
+        <section class="card">
+            <h3>Фильтры</h3>
+            <div class="filters" id="genreFilters">
+                <div class="filter-chip active" data-genre="all">Все</div>
+                <div class="filter-chip" data-genre="movie">Кино</div>
+                <div class="filter-chip" data-genre="series">Сериалы</div>
+                <div class="filter-chip" data-genre="anime">Аниме</div>
+                <div class="filter-chip" data-genre="cartoon">Мультсериалы</div>
+            </div>
+        </section>
+
+        <!-- Список карточек фильмов/сериалов -->
+        <section class="card" id="moviesList">
+            <!-- Карточки будут генерироваться JS или статично -->
+            
+            <!-- Пример 1: Сериал в процессе -->
+            <div class="movie-card">
+                <div class="poster-placeholder">
+                    <div class="film-strip"></div>
+                </div>
+                <div class="movie-info">
+                    <h2>
+                        <span class="status-line status-watching">Смотрю</span> 
+                        Игра престолов
+                    </h2>
+                    <p class="movie-meta">
+                        Сезон <span>8</span>, Серия <span>5</span> из 6 · Рейтинг: ⭐⭐⭐⭐⭐
+                    </p>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: 83%"></div>
+                    </div>
+                    <span class="progress-label">Просмотрено 5 из 6 серий сезона</span>
+                    
+                    <div class="rating-area">
+                        <div class="star-rating">★★★★★</div>
+                        <div class="review-text">Финал сезона напряженный, но концовка разочаровала фанатов. Жду обсуждения в чате.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Пример 2: Досмотренный фильм -->
+            <div class="movie-card">
+                <div class="poster-placeholder">
+                    <div class="film-strip"></div>
+                </div>
+                <div class="movie-info">
+                    <h2>
+                        <span class="status-line status-finished">Досмотрено</span> 
+                        Интерстеллар
+                    </h2>
+                    <p class="movie-meta">
+                        Фильм (2014) · Продолжительность: <span>2ч 49м</span>
+                    </p>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: 100%"></div>
+                    </div>
+                    <span class="progress-label">100% завершено</
